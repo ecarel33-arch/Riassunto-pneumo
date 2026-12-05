@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#0f4c5c" />
+  <meta name="theme-color" content="#0f5c6e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>RICU Digest — Report Settimanale</title>
+  <title>Pneumologia Digest — Report Settimanale</title>
   <style>
     :root {
       --bg: #f4f7f9;
@@ -23,6 +23,8 @@
       --accent-rct-bg: #e0f2fe;
       --accent-meta: #047857;
       --accent-meta-bg: #d1fae5;
+      --accent-obs: #b45309;
+      --accent-obs-bg: #fef3c7;
       --shadow: 0 4px 16px rgba(15, 40, 55, 0.06);
     }
 
@@ -41,6 +43,8 @@
       --accent-rct-bg: #133147;
       --accent-meta: #34d399;
       --accent-meta-bg: #11382c;
+      --accent-obs: #fbbf24;
+      --accent-obs-bg: #3a2a10;
       --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
     }
 
@@ -51,7 +55,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 40px;
+      padding-bottom: 44px;
       transition: background 0.25s, color 0.25s;
     }
 
@@ -69,6 +73,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
+      gap: 8px;
     }
 
     .badge-week {
@@ -99,7 +104,7 @@
 
     header p {
       font-size: 13.5px;
-      opacity: 0.88;
+      opacity: 0.9;
       margin-top: 3px;
     }
 
@@ -123,9 +128,9 @@
       background: var(--surface);
       color: var(--text-muted);
       border: 1px solid var(--border);
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -153,7 +158,7 @@
     }
 
     .summary-box h2 {
-      font-size: 14px;
+      font-size: 13px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: var(--primary);
@@ -194,6 +199,7 @@
     .tag-guideline { background: var(--accent-guideline-bg); color: var(--accent-guideline); }
     .tag-rct { background: var(--accent-rct-bg); color: var(--accent-rct); }
     .tag-meta { background: var(--accent-meta-bg); color: var(--accent-meta); }
+    .tag-obs { background: var(--accent-obs-bg); color: var(--accent-obs); }
     .tag-topic { background: var(--surface-soft); color: var(--text-muted); }
 
     .card h3 {
@@ -221,7 +227,7 @@
     .takehome strong {
       color: var(--primary);
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
       margin-bottom: 2px;
@@ -234,7 +240,7 @@
 
     .section-label {
       font-weight: 700;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
       display: block;
       margin-bottom: 2px;
@@ -278,125 +284,172 @@
       border-color: var(--primary);
       color: var(--primary);
     }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
 
   <header>
     <div class="header-top">
-      <span class="badge-week" id="weekLabel">Settimana corrente • RICU</span>
+      <span class="badge-week" id="weekLabel">Report Settimanale • Pneumologia</span>
       <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Notte</button>
     </div>
-    <h1>🫁 RICU Weekly Digest</h1>
-    <p>Letteratura e linee guida selezionate per Terapia Intensiva Respiratoria</p>
+    <h1>🫁 Pneumologia Digest</h1>
+    <p>Studi rilevanti e linee guida su tutta la patologia respiratoria</p>
   </header>
 
   <div class="container">
     <div class="filters" id="filters">
-      <button class="filter-chip active" data-filter="ALL">Tutti (3)</button>
+      <button class="filter-chip active" data-filter="ALL">Tutti</button>
       <button class="filter-chip" data-filter="Linee Guida">Linee Guida</button>
-      <button class="filter-chip" data-filter="Ventilazione">Ventilazione</button>
-      <button class="filter-chip" data-filter="NIV / HFNC">NIV / HFNC</button>
-      <button class="filter-chip" data-filter="Sepsi / VAP">Sepsi / VAP</button>
+      <button class="filter-chip" data-filter="Asma & BPCO">Asma & BPCO</button>
+      <button class="filter-chip" data-filter="Terapia Intensiva & NIV">Terapia Intensiva & NIV</button>
+      <button class="filter-chip" data-filter="Interstiziopatie (ILD)">Interstiziopatie</button>
+      <button class="filter-chip" data-filter="Oncologia Toracica">Oncologia</button>
+      <button class="filter-chip" data-filter="Infezioni & Pleura">Infezioni & Pleura</button>
     </div>
 
     <div class="summary-box">
-      <h2>Sintesi per il reparto</h2>
-      <p>Focus della settimana su ottimizzazione della PEEP personalizzata nell'ARDS moderata-severa, aggiornamento operativo sul fallimento precoce di HFNC e durata mirata della terapia antibiotica nella VAP.</p>
+      <h2>Sintesi della settimana</h2>
+      <p id="weeklySummary">Panoramica settimanale su terapia intensiva respiratoria, ostruzione bronchiale, interstiziopatie polmonari e oncologia toracica.</p>
     </div>
 
     <div id="cardsContainer"></div>
   </div>
 
   <script>
-    // Dati dimostrativi (che poi verranno sostituiti dal file settimanale generato in automatico)
-    const studies = [
-      {
-        id: "1",
-        type: "Linee Guida",
-        typeClass: "tag-guideline",
-        topic: "NIV / HFNC",
-        title: "Aggiornamento pratico sul monitoraggio precoce del fallimento dell'ossigenoterapia ad alti flussi (HFNC) nell'insufficienza respiratoria ipossiemica acuta",
-        journal: "European Respiratory Journal • Consensus / Linee Guida",
-        takehome: "Valutazione sistematica dell'indice ROX a 2, 6 e 12 ore per evitare ritardi nell'intubazione orotracheale nei pazienti con ipossiemia de novo.",
-        design: "Documento di consenso multidisciplinare su coorti prospettiche e RCT recenti.",
-        results: "ROX < 3.85 persistente a 6-12 ore associato a elevato rischio di fallimento; raccomandato monitoraggio continuo di frequenza respiratoria e sforzo inspiratorio.",
-        limits: "Soglie variabili nei pazienti immunodepressi o con componente ipercapnica associata.",
-        url: "https://pubmed.ncbi.nlm.nih.gov/"
-      },
-      {
-        id: "2",
-        type: "RCT",
-        typeClass: "tag-rct",
-        topic: "Ventilazione",
-        title: "Titolazione della PEEP guidata da driving pressure e meccanica polmonare rispetto a tabella PEEP/FiO2 standard nell'ARDS",
-        journal: "Intensive Care Medicine • Trial Randomizzato Controllato",
-        takehome: "La personalizzazione della PEEP riduce la driving pressure senza incremento di instabilità emodinamica nei pazienti con reclutabilità documentata.",
-        design: "RCT multicentrico su 420 pazienti in ventilazione meccanica invasiva per ARDS moderata-severa.",
-        results: "Riduzione significativa della driving pressure a 24h (-2.4 cmH2O, p < 0.01) e maggiore numero di giorni liberi da ventilatore a 28 giorni nel sottogruppo ad alta reclutabilità.",
-        limits: "Non alimentato per dimostrare una differenza sulla mortalità a 90 giorni nell'intera popolazione.",
-        url: "https://pubmed.ncbi.nlm.nih.gov/"
-      },
-      {
-        id: "3",
-        type: "Metanalisi",
-        typeClass: "tag-meta",
-        topic: "Sepsi / VAP",
-        title: "Durata breve (7 giorni) vs prolungata della terapia antibiotica nella polmonite associata a ventilazione meccanica da bacilli Gram-negativi non fermentanti",
-        journal: "CHEST • Revisione Sistematica e Metanalisi",
-        takehome: "Un ciclo di 7 giorni mostra efficacia clinica sovrapponibile ai cicli prolungati nei pazienti con risposta clinica iniziale favorevole, riducendo l'esposizione antibiotica.",
-        design: "Metanalisi di 6 RCT e studi comparativi (1.180 pazienti in terapia intensiva).",
-        results: "Nessuna differenza significativa nella mortalità intra-ICU; lieve aumento di recidiva microbiologica nei soli pazienti con immunodepressione severa o empiema.",
-        limits: "Eterogeneità nelle definizioni di guarigione clinica tra gli studi inclusi.",
-        url: "https://pubmed.ncbi.nlm.nih.gov/"
-      }
-    ];
+    const FALLBACK_DATA = {
+      weekLabel: "Anteprima • Pneumologia generale",
+      summary: "Selezione dimostrativa su più branche della pneumologia in attesa del collegamento al file settimanale automatico (data.json).",
+      studies: [
+        {
+          id: "p1",
+          type: "Linee Guida",
+          typeClass: "tag-guideline",
+          topic: "Terapia Intensiva & NIV",
+          title: "Monitoraggio precoce del fallimento di HFNC nell'insufficienza respiratoria ipossiemica acuta",
+          journal: "European Respiratory Journal • Documento di consenso",
+          takehome: "Valutazione seriale di ROX index e sforzo respiratorio per non ritardare l'intubazione nei casi ad alto rischio.",
+          design: "Consensus multidisciplinare su studi prospettici e RCT.",
+          results: "ROX < 3.85 persistente a 6-12h associato a maggior rischio di fallimento; attenzione particolare ai pazienti con ipossiemia severa.",
+          limits: "Soglie da interpretare con cautela nei pazienti immunodepressi o ipercapnici.",
+          url: "https://pubmed.ncbi.nlm.nih.gov/"
+        },
+        {
+          id: "p2",
+          type: "RCT",
+          typeClass: "tag-rct",
+          topic: "Asma & BPCO",
+          title: "Strategia terapeutica inalatoria e controllo delle riacutizzazioni nell'asma grave e nella BPCO sintomatica",
+          journal: "The Lancet Respiratory Medicine • Trial clinico",
+          takehome: "Conferma dell'importanza di aderire alla terapia di mantenimento e rivalutare precocemente il fenotipo in caso di riacutizzazioni ricorrenti.",
+          design: "Studio controllato randomizzato multicentrico.",
+          results: "Riduzione del tasso annuo di riacutizzazioni moderate-severe e miglioramento dei punteggi sintomatologici.",
+          limits: "Durata del follow-up da considerare per la valutazione degli esiti a lunghissimo termine.",
+          url: "https://pubmed.ncbi.nlm.nih.gov/"
+        },
+        {
+          id: "p3",
+          type: "Osservazionale",
+          typeClass: "tag-obs",
+          topic: "Interstiziopatie (ILD)",
+          title: "Inquadramento multidisciplinare e traiettoria funzionale nelle pneumopatie interstiziali fibrosanti",
+          journal: "CHEST • Studio di coorte",
+          takehome: "La discussione multidisciplinare precoce e il monitoraggio di FVC e DLCO restano centrali per intercettare la progressione.",
+          design: "Coorte clinica con follow-up funzionale e radiologico.",
+          results: "Identificazione di fattori clinico-funzionali associati a declino più rapido della capacità vitale forzata.",
+          limits: "Disegno osservazionale soggetto a possibili fattori confondenti residui.",
+          url: "https://pubmed.ncbi.nlm.nih.gov/"
+        },
+        {
+          id: "p4",
+          type: "Metanalisi",
+          typeClass: "tag-meta",
+          topic: "Oncologia Toracica",
+          title: "Trattamenti multimodali e biomarcatori nel carcinoma polmonare non a piccole cellule (NSCLC)",
+          journal: "Journal of Thoracic Oncology • Revisione sistematica e metanalisi",
+          takehome: "La profilazione molecolare e la selezione basata sui biomarcatori guidano in modo sempre più mirato le strategie terapeutiche.",
+          design: "Metanalisi di studi clinici controllati.",
+          results: "Beneficio su sopravvivenza libera da progressione e risposta obiettiva nei sottogruppi selezionati.",
+          limits: "Eterogeneità tra linee di trattamento e criteri di selezione dei pazienti.",
+          url: "https://pubmed.ncbi.nlm.nih.gov/"
+        }
+      ]
+    };
 
+    let reportData = FALLBACK_DATA;
     let currentFilter = "ALL";
     let savedIds = JSON.parse(localStorage.getItem("savedStudies") || "[]");
 
-    function renderCards() {
+    function getTypeClass(type = "") {
+      const t = type.toLowerCase();
+      if (t.includes("guideline") || t.includes("linee guida") || t.includes("consensus")) return "tag-guideline";
+      if (t.includes("meta") || t.includes("systematic")) return "tag-meta";
+      if (t.includes("rct") || t.includes("randomized") || t.includes("trial")) return "tag-rct";
+      return "tag-obs";
+    }
+
+    function renderAll() {
+      document.getElementById("weekLabel").textContent = reportData.weekLabel || "Report Settimanale • Pneumologia";
+      document.getElementById("weeklySummary").textContent = reportData.summary || "";
+
       const container = document.getElementById("cardsContainer");
+      const studies = reportData.studies || [];
       const filtered = currentFilter === "ALL"
         ? studies
         : studies.filter(s => s.topic === currentFilter || s.type === currentFilter);
 
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">Nessuno studio in questa categoria per il periodo selezionato.</div>`;
+        return;
+      }
+
       container.innerHTML = filtered.map(s => {
         const isSaved = savedIds.includes(s.id);
+        const badgeClass = s.typeClass || getTypeClass(s.type);
         return `
           <article class="card">
             <div class="card-meta">
-              <span class="tag ${s.typeClass}">${s.type}</span>
-              <span class="tag tag-topic">${s.topic}</span>
+              <span class="tag ${badgeClass}">${s.type || "Studio"}</span>
+              <span class="tag tag-topic">${s.topic || "Pneumologia"}</span>
             </div>
             <h3>${s.title}</h3>
-            <div class="journal">${s.journal}</div>
+            <div class="journal">${s.journal || ""}</div>
 
             <div class="takehome">
-              <strong>Messaggio chiave per la RICU</strong>
-              ${s.takehome}
+              <strong>Messaggio chiave clinico</strong>
+              ${s.takehome || ""}
             </div>
 
             <div class="section-row">
               <span class="section-label">Disegno & Popolazione</span>
-              ${s.design}
+              ${s.design || ""}
             </div>
 
             <div class="section-row">
               <span class="section-label">Risultati principali</span>
-              ${s.results}
+              ${s.results || ""}
             </div>
 
             <div class="section-row">
               <span class="section-label">Limiti / Note critiche</span>
-              ${s.limits}
+              ${s.limits || ""}
             </div>
 
             <div class="card-footer">
               <button class="save-btn ${isSaved ? 'saved' : ''}" onclick="toggleSave('${s.id}')">
                 ${isSaved ? '★ Salvato' : '☆ Salva'}
               </button>
-              <a href="${s.url}" target="_blank" rel="noopener" class="btn-link">Apri su PubMed →</a>
+              <a href="${s.url || 'https://pubmed.ncbi.nlm.nih.gov/'}" target="_blank" rel="noopener" class="btn-link">Apri su PubMed →</a>
             </div>
           </article>
         `;
@@ -410,7 +463,7 @@
         savedIds.push(id);
       }
       localStorage.setItem("savedStudies", JSON.stringify(savedIds));
-      renderCards();
+      renderAll();
     }
 
     function toggleTheme() {
@@ -425,7 +478,7 @@
         document.querySelectorAll(".filter-chip").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentFilter = btn.dataset.filter;
-        renderCards();
+        renderAll();
       });
     });
 
@@ -434,7 +487,16 @@
       document.getElementById("themeBtn").textContent = "☀️ Giorno";
     }
 
-    renderCards();
+    // Carica automaticamente il report settimanale reale se presente
+    fetch("./data.json?t=" + Date.now())
+      .then(res => res.ok ? res.json() : null)
+      .then(json => {
+        if (json && Array.isArray(json.studies) && json.studies.length > 0) {
+          reportData = json;
+        }
+        renderAll();
+      })
+      .catch(() => renderAll());
   </script>
 </body>
 </html>
