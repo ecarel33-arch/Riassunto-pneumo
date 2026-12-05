@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0f4c5c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>RICU Digest — Report Settimanale</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --surface-soft: #eef3f6;
+      --text: #13222b;
+      --text-muted: #536875;
+      --primary: #0f5c6e;
+      --primary-light: #e0f2f5;
+      --border: #dce5ea;
+      --accent-guideline: #7c3aed;
+      --accent-guideline-bg: #f3e8ff;
+      --accent-rct: #0369a1;
+      --accent-rct-bg: #e0f2fe;
+      --accent-meta: #047857;
+      --accent-meta-bg: #d1fae5;
+      --shadow: 0 4px 16px rgba(15, 40, 55, 0.06);
+    }
+
+    body.dark {
+      --bg: #0c1419;
+      --surface: #142028;
+      --surface-soft: #1b2a34;
+      --text: #edf3f7;
+      --text-muted: #93a7b4;
+      --primary: #38bdf8;
+      --primary-light: #163242;
+      --border: #243642;
+      --accent-guideline: #c084fc;
+      --accent-guideline-bg: #2e1b46;
+      --accent-rct: #38bdf8;
+      --accent-rct-bg: #133147;
+      --accent-meta: #34d399;
+      --accent-meta-bg: #11382c;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b3c49 0%, #13687c 100%);
+      color: #ffffff;
+      padding: 22px 18px 20px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 6px 20px rgba(11, 60, 73, 0.25);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .badge-week {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .theme-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: none;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    header p {
+      font-size: 13.5px;
+      opacity: 0.88;
+      margin-top: 3px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    body.dark .filter-chip.active {
+      color: #09151c;
+    }
+
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-box h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .summary-box p {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .tag-guideline { background: var(--accent-guideline-bg); color: var(--accent-guideline); }
+    .tag-rct { background: var(--accent-rct-bg); color: var(--accent-rct); }
+    .tag-meta { background: var(--accent-meta-bg); color: var(--accent-meta); }
+    .tag-topic { background: var(--surface-soft); color: var(--text-muted); }
+
+    .card h3 {
+      font-size: 17px;
+      line-height: 1.35;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .journal {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .takehome {
+      background: var(--primary-light);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .takehome strong {
+      color: var(--primary);
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+    }
+
+    .section-row {
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .section-label {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-link {
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+
+    body.dark .btn-link {
+      color: #08131a;
+    }
+
+    .save-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .save-btn.saved {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <span class="badge-week" id="weekLabel">Settimana corrente • RICU</span>
+      <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Notte</button>
+    </div>
+    <h1>🫁 RICU Weekly Digest</h1>
+    <p>Letteratura e linee guida selezionate per Terapia Intensiva Respiratoria</p>
+  </header>
+
+  <div class="container">
+    <div class="filters" id="filters">
+      <button class="filter-chip active" data-filter="ALL">Tutti (3)</button>
+      <button class="filter-chip" data-filter="Linee Guida">Linee Guida</button>
+      <button class="filter-chip" data-filter="Ventilazione">Ventilazione</button>
+      <button class="filter-chip" data-filter="NIV / HFNC">NIV / HFNC</button>
+      <button class="filter-chip" data-filter="Sepsi / VAP">Sepsi / VAP</button>
+    </div>
+
+    <div class="summary-box">
+      <h2>Sintesi per il reparto</h2>
+      <p>Focus della settimana su ottimizzazione della PEEP personalizzata nell'ARDS moderata-severa, aggiornamento operativo sul fallimento precoce di HFNC e durata mirata della terapia antibiotica nella VAP.</p>
+    </div>
+
+    <div id="cardsContainer"></div>
+  </div>
+
+  <script>
+    // Dati dimostrativi (che poi verranno sostituiti dal file settimanale generato in automatico)
+    const studies = [
+      {
+        id: "1",
+        type: "Linee Guida",
+        typeClass: "tag-guideline",
+        topic: "NIV / HFNC",
+        title: "Aggiornamento pratico sul monitoraggio precoce del fallimento dell'ossigenoterapia ad alti flussi (HFNC) nell'insufficienza respiratoria ipossiemica acuta",
+        journal: "European Respiratory Journal • Consensus / Linee Guida",
+        takehome: "Valutazione sistematica dell'indice ROX a 2, 6 e 12 ore per evitare ritardi nell'intubazione orotracheale nei pazienti con ipossiemia de novo.",
+        design: "Documento di consenso multidisciplinare su coorti prospettiche e RCT recenti.",
+        results: "ROX < 3.85 persistente a 6-12 ore associato a elevato rischio di fallimento; raccomandato monitoraggio continuo di frequenza respiratoria e sforzo inspiratorio.",
+        limits: "Soglie variabili nei pazienti immunodepressi o con componente ipercapnica associata.",
+        url: "https://pubmed.ncbi.nlm.nih.gov/"
+      },
+      {
+        id: "2",
+        type: "RCT",
+        typeClass: "tag-rct",
+        topic: "Ventilazione",
+        title: "Titolazione della PEEP guidata da driving pressure e meccanica polmonare rispetto a tabella PEEP/FiO2 standard nell'ARDS",
+        journal: "Intensive Care Medicine • Trial Randomizzato Controllato",
+        takehome: "La personalizzazione della PEEP riduce la driving pressure senza incremento di instabilità emodinamica nei pazienti con reclutabilità documentata.",
+        design: "RCT multicentrico su 420 pazienti in ventilazione meccanica invasiva per ARDS moderata-severa.",
+        results: "Riduzione significativa della driving pressure a 24h (-2.4 cmH2O, p < 0.01) e maggiore numero di giorni liberi da ventilatore a 28 giorni nel sottogruppo ad alta reclutabilità.",
+        limits: "Non alimentato per dimostrare una differenza sulla mortalità a 90 giorni nell'intera popolazione.",
+        url: "https://pubmed.ncbi.nlm.nih.gov/"
+      },
+      {
+        id: "3",
+        type: "Metanalisi",
+        typeClass: "tag-meta",
+        topic: "Sepsi / VAP",
+        title: "Durata breve (7 giorni) vs prolungata della terapia antibiotica nella polmonite associata a ventilazione meccanica da bacilli Gram-negativi non fermentanti",
+        journal: "CHEST • Revisione Sistematica e Metanalisi",
+        takehome: "Un ciclo di 7 giorni mostra efficacia clinica sovrapponibile ai cicli prolungati nei pazienti con risposta clinica iniziale favorevole, riducendo l'esposizione antibiotica.",
+        design: "Metanalisi di 6 RCT e studi comparativi (1.180 pazienti in terapia intensiva).",
+        results: "Nessuna differenza significativa nella mortalità intra-ICU; lieve aumento di recidiva microbiologica nei soli pazienti con immunodepressione severa o empiema.",
+        limits: "Eterogeneità nelle definizioni di guarigione clinica tra gli studi inclusi.",
+        url: "https://pubmed.ncbi.nlm.nih.gov/"
+      }
+    ];
+
+    let currentFilter = "ALL";
+    let savedIds = JSON.parse(localStorage.getItem("savedStudies") || "[]");
+
+    function renderCards() {
+      const container = document.getElementById("cardsContainer");
+      const filtered = currentFilter === "ALL"
+        ? studies
+        : studies.filter(s => s.topic === currentFilter || s.type === currentFilter);
+
+      container.innerHTML = filtered.map(s => {
+        const isSaved = savedIds.includes(s.id);
+        return `
+          <article class="card">
+            <div class="card-meta">
+              <span class="tag ${s.typeClass}">${s.type}</span>
+              <span class="tag tag-topic">${s.topic}</span>
+            </div>
+            <h3>${s.title}</h3>
+            <div class="journal">${s.journal}</div>
+
+            <div class="takehome">
+              <strong>Messaggio chiave per la RICU</strong>
+              ${s.takehome}
+            </div>
+
+            <div class="section-row">
+              <span class="section-label">Disegno & Popolazione</span>
+              ${s.design}
+            </div>
+
+            <div class="section-row">
+              <span class="section-label">Risultati principali</span>
+              ${s.results}
+            </div>
+
+            <div class="section-row">
+              <span class="section-label">Limiti / Note critiche</span>
+              ${s.limits}
+            </div>
+
+            <div class="card-footer">
+              <button class="save-btn ${isSaved ? 'saved' : ''}" onclick="toggleSave('${s.id}')">
+                ${isSaved ? '★ Salvato' : '☆ Salva'}
+              </button>
+              <a href="${s.url}" target="_blank" rel="noopener" class="btn-link">Apri su PubMed →</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleSave(id) {
+      if (savedIds.includes(id)) {
+        savedIds = savedIds.filter(x => x !== id);
+      } else {
+        savedIds.push(id);
+      }
+      localStorage.setItem("savedStudies", JSON.stringify(savedIds));
+      renderCards();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      document.getElementById("themeBtn").textContent = isDark ? "☀️ Giorno" : "🌙 Notte";
+      localStorage.setItem("ricuTheme", isDark ? "dark" : "light");
+    }
+
+    document.querySelectorAll(".filter-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderCards();
+      });
+    });
+
+    if (localStorage.getItem("ricuTheme") === "dark") {
+      document.body.classList.add("dark");
+      document.getElementById("themeBtn").textContent = "☀️ Giorno";
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>
