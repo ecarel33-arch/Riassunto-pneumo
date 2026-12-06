@@ -126,11 +126,37 @@ Articoli:
 {json.dumps(articles, ensure_ascii=False)}
 """
 
-    response = client.models.generate_content(
-        model="gemini-3.0-flash-lite",
-        contents=prompt,
-        config={"response_mime_type": "application/json"},
-    )
+    candidate_models = [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-3-flash-preview",
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-lite",
+    ]
+
+    last_err = None
+    response = None
+    for model_name in candidate_models:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config={"response_mime_type": "application/json"},
+            )
+            print(f"Modello utilizzato: {model_name}")
+            break
+        except Exception as e:
+            print(f"Modello {model_name} non disponibile: {e}")
+            last_err = e
+
+    if response is None:
+        print("Modelli disponibili per questa chiave API:")
+        for m in client.models.list():
+            name = getattr(m, "name", str(m))
+            if "gemini" in name.lower():
+                print(" -", name)
+        raise RuntimeError(f"Nessun modello compatibile trovato. Ultimo errore: {last_err}")
+
     raw = (response.text or "").strip()
     parsed = json.loads(raw)
     if not parsed.get("weekLabel"):
