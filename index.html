@@ -30,6 +30,8 @@
       --accent-obs-bg: #f1f5f9;
       --star: #d97706;
       --star-bg: #fef3c7;
+      --success: #0f766e;
+      --success-bg: #ccfbf1;
       --radius: 16px;
       --shadow: 0 2px 10px rgba(19, 34, 43, 0.06);
     }
@@ -55,6 +57,8 @@
       --accent-obs-bg: rgba(71, 85, 105, 0.28);
       --star: #fbbf24;
       --star-bg: rgba(217, 119, 6, 0.22);
+      --success: #5eead4;
+      --success-bg: rgba(15, 118, 110, 0.24);
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
     }
 
@@ -71,6 +75,10 @@
       line-height: 1.5;
       padding-bottom: 44px;
       transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body.modal-open {
+      overflow: hidden;
     }
 
     .topbar {
@@ -215,6 +223,13 @@
       padding: 16px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
     }
 
     .card-meta {
@@ -303,7 +318,15 @@
       flex-wrap: wrap;
     }
 
+    .footer-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .save-btn,
+    .copy-btn,
     .btn-link {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -323,6 +346,12 @@
       background: var(--star-bg);
       color: var(--star);
       border-color: rgba(217, 119, 6, 0.45);
+    }
+
+    .copy-btn.copied {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: rgba(15, 118, 110, 0.4);
     }
 
     .btn-link {
@@ -347,6 +376,106 @@
       font-size: 0.77rem;
       color: var(--text-muted);
       text-align: center;
+    }
+
+    /* Scheda approfondita allo studio selezionato */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(7, 15, 20, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+      animation: sheetIn 0.16s ease-out;
+    }
+
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-kicker {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .close-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .deepdive-box {
+      background: var(--surface-soft);
+      border-left: 3px solid var(--primary);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin: 12px 0;
+      font-size: 0.94rem;
+      line-height: 1.62;
+      white-space: pre-line;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .modal-meta-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.87rem;
     }
   </style>
 </head>
@@ -375,9 +504,48 @@
     <section id="studiesList"></section>
 
     <p class="footer-note">
-      Schede sintetizzate automaticamente dagli abstract PubMed a scopo di aggiornamento scientifico. I salvataggi restano esclusivamente sul dispositivo in uso.
+      Tocca una scheda per aprire l'approfondimento. Riassunti generati automaticamente dagli abstract PubMed; i salvataggi restano sul dispositivo in uso.
     </p>
   </main>
+
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="handleBackdropClick(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <div class="modal-kicker">Scheda di approfondimento</div>
+          <div id="modalBadges" class="card-meta"></div>
+        </div>
+        <button type="button" class="close-btn" aria-label="Chiudi scheda" onclick="closeStudyModal()">✕</button>
+      </div>
+
+      <h2 id="modalTitle" class="modal-title"></h2>
+      <div id="modalJournal" class="journal-line"></div>
+
+      <div class="takehome">
+        <strong>Messaggio chiave:</strong> <span id="modalTakehome"></span>
+      </div>
+
+      <span class="section-label">Approfondimento dello studio</span>
+      <div id="modalDeepDive" class="deepdive-box"></div>
+
+      <div class="modal-grid">
+        <div class="modal-meta-card">
+          <span class="section-label">Disegno &amp; Popolazione</span>
+          <span id="modalDesign"></span>
+        </div>
+        <div class="modal-meta-card">
+          <span class="section-label">Risultati principali</span>
+          <span id="modalResults"></span>
+        </div>
+        <div class="modal-meta-card">
+          <span class="section-label">Limiti / Note critiche</span>
+          <span id="modalLimits"></span>
+        </div>
+      </div>
+
+      <div class="card-footer" id="modalFooter"></div>
+    </div>
+  </div>
 
   <script>
     const SAVED_MAP_KEY = "pneumo_digest_saved_map_v1";
@@ -408,6 +576,7 @@
           design: "Revisione strutturata di evidenze cliniche in terapia intensiva respiratoria e reparti ad alta intensità.",
           results: "Indicazioni pratiche su selezione dell'interfaccia, monitoraggio del lavoro respiratorio e timing della scalata terapeutica.",
           limits: "Dati dimostrativi locali; verranno sostituiti dal report generato automaticamente da PubMed.",
+          deepDive: "Questa scheda dimostrativa mostra come verrà visualizzato l'approfondimento una volta eseguito update_digest.py con il nuovo prompt. Per ogni studio indicizzato su PubMed, l'approfondimento riunirà in modo discorsivo e ordinato il contesto clinico, la struttura dell'indagine, i dati riportati nell'abstract, le ricadute pratiche in pneumologia e terapia intensiva respiratoria e gli eventuali limiti metodologici, permettendo di cogliere il quadro completo senza dover leggere il testo integrale.",
           url: "https://pubmed.ncbi.nlm.nih.gov/"
         }
       ]
@@ -416,6 +585,9 @@
     let currentReport = FALLBACK_DATA;
     let activeFilter = "Tutti";
     let savedStudiesMap = loadSavedMap();
+    let activeModalStudyId = null;
+    let copiedStudyId = null;
+    let copyResetTimer = null;
 
     function loadSavedMap() {
       let map = {};
@@ -459,7 +631,75 @@
       return (currentReport.studies || []).find((s) => s.id === id) || null;
     }
 
-    function toggleSave(id) {
+    function buildDeepDiveText(study) {
+      if (study.deepDive && String(study.deepDive).trim()) {
+        return String(study.deepDive).trim();
+      }
+      const chunks = [];
+      if (study.takehome) chunks.push(`Inquadramento e messaggio chiave: ${study.takehome}`);
+      if (study.design) chunks.push(`Impostazione dello studio: ${study.design}`);
+      if (study.results) chunks.push(`Evidenze emerse: ${study.results}`);
+      if (study.limits) chunks.push(`Aspetti critici o limiti: ${study.limits}`);
+      return chunks.join("\n\n") || "Approfondimento non disponibile per questa scheda.";
+    }
+
+    function buildShareText(study) {
+      const lines = [
+        study.title || "Studio PubMed",
+        study.journal ? `Fonte: ${study.journal}` : "",
+        study.takehome ? `Messaggio chiave: ${study.takehome}` : "",
+        `Approfondimento:\n${buildDeepDiveText(study)}`,
+        `PubMed: ${study.url || "https://pubmed.ncbi.nlm.nih.gov/"}`
+      ];
+      return lines.filter(Boolean).join("\n\n");
+    }
+
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function copyStudySummary(event, id) {
+      if (event) event.stopPropagation();
+      const study = findStudyById(id);
+      if (!study) return;
+
+      const ok = await copyTextToClipboard(buildShareText(study));
+      if (!ok) return;
+
+      copiedStudyId = study.id;
+      if (copyResetTimer) clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        copiedStudyId = null;
+        if (activeModalStudyId) renderModalFooter(activeModalStudyId);
+      }, 2200);
+
+      if (activeModalStudyId === study.id) {
+        renderModalFooter(study.id);
+      }
+    }
+
+    function toggleSave(event, id) {
+      if (event) event.stopPropagation();
       if (savedStudiesMap[id]) {
         delete savedStudiesMap[id];
       } else {
@@ -470,7 +710,78 @@
       }
       persistSavedMap();
       renderAll();
+      if (activeModalStudyId === id) {
+        renderModalFooter(id);
+      }
     }
+
+    function renderModalFooter(id) {
+      const study = findStudyById(id);
+      const footerEl = document.getElementById("modalFooter");
+      if (!study || !footerEl) return;
+
+      const isSaved = Boolean(savedStudiesMap[study.id]);
+      const isCopied = copiedStudyId === study.id;
+      const safeId = escapeHtml(study.id);
+
+      footerEl.innerHTML = `
+        <button type="button" class="save-btn ${isSaved ? "saved" : ""}" onclick="toggleSave(event, '${safeId}')">
+          ${isSaved ? "★ Salvato" : "☆ Salva"}
+        </button>
+        <div class="footer-actions-right">
+          <button type="button" class="copy-btn ${isCopied ? "copied" : ""}" onclick="copyStudySummary(event, '${safeId}')">
+            ${isCopied ? "✓ Copiato" : "📋 Copia riassunto & PubMed"}
+          </button>
+          <a href="${escapeHtml(study.url || "https://pubmed.ncbi.nlm.nih.gov/")}" target="_blank" rel="noopener noreferrer" class="btn-link">Apri su PubMed →</a>
+        </div>
+      `;
+    }
+
+    function openStudyModal(id) {
+      const study = findStudyById(id);
+      if (!study) return;
+
+      activeModalStudyId = study.id;
+      const safeType = escapeHtml(study.type || "Revisione");
+      const safeTopic = escapeHtml(study.topic || "Pneumologia");
+
+      document.getElementById("modalBadges").innerHTML = `
+        <span class="type-pill type-${safeType}">${safeType}</span>
+        <span class="topic-tag">${safeTopic}</span>
+      `;
+      document.getElementById("modalTitle").textContent = study.title || "";
+      document.getElementById("modalJournal").textContent = study.journal || "";
+      document.getElementById("modalTakehome").textContent = study.takehome || "";
+      document.getElementById("modalDeepDive").textContent = buildDeepDiveText(study);
+      document.getElementById("modalDesign").textContent = study.design || "Non specificato nell'abstract.";
+      document.getElementById("modalResults").textContent = study.results || "Non specificato nell'abstract.";
+      document.getElementById("modalLimits").textContent = study.limits || "Non specificato nell'abstract.";
+
+      renderModalFooter(study.id);
+
+      const backdrop = document.getElementById("detailModal");
+      backdrop.classList.add("open");
+      document.body.classList.add("modal-open");
+      backdrop.querySelector(".modal-sheet").scrollTop = 0;
+    }
+
+    function closeStudyModal() {
+      activeModalStudyId = null;
+      document.getElementById("detailModal").classList.remove("open");
+      document.body.classList.remove("modal-open");
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target && event.target.id === "detailModal") {
+        closeStudyModal();
+      }
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && activeModalStudyId) {
+        closeStudyModal();
+      }
+    });
 
     function applyTheme(isDark) {
       document.body.classList.toggle("dark", Boolean(isDark));
@@ -572,7 +883,7 @@
         const safeId = escapeHtml(s.id);
 
         return `
-          <article class="card" data-id="${safeId}">
+          <article class="card" data-id="${safeId}" onclick="openStudyModal('${safeId}')">
             <div class="card-meta">
               <span class="type-pill type-${safeType}">${safeType}</span>
               <span class="topic-tag">${safeTopic}</span>
@@ -597,10 +908,10 @@
             </div>
 
             <div class="card-footer">
-              <button type="button" class="save-btn ${isSaved ? "saved" : ""}" onclick="toggleSave('${safeId}')">
+              <button type="button" class="save-btn ${isSaved ? "saved" : ""}" onclick="toggleSave(event, '${safeId}')">
                 ${isSaved ? "★ Salvato" : "☆ Salva"}
               </button>
-              <a href="${escapeHtml(s.url || "https://pubmed.ncbi.nlm.nih.gov/")}" target="_blank" rel="noopener noreferrer" class="btn-link">Apri su PubMed →</a>
+              <a href="${escapeHtml(s.url || "https://pubmed.ncbi.nlm.nih.gov/")}" target="_blank" rel="noopener noreferrer" class="btn-link" onclick="event.stopPropagation()">Apri su PubMed →</a>
             </div>
           </article>
         `;
