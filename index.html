@@ -21,482 +21,99 @@
       --accent-guideline-bg: #f3e8ff;
       --accent-rct: #0369a1;
       --accent-rct-bg: #e0f2fe;
-      --accent-meta: #047857;
-      --accent-meta-bg: #d1fae5;
-      --accent-obs: #b45309;
-      --accent-obs-bg: #fef3c7;
-      --shadow: 0 4px 16px rgba(15, 40, 55, 0.06);
+      --accent-meta: #0f766e;
+      --accent-meta-bg: #ccfbf1;
+      --accent-review: #b45309;
+      --accent-review-bg: #fef3c7;
+      --accent-obs: #475569;
+      --accent-obs-bg: #f1f5f9;
+      --star: #d97706;
+      --star-bg: #fef3c7;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(19, 34, 43, 0.06);
     }
 
     body.dark {
       --bg: #0c1419;
       --surface: #142028;
-      --surface-soft: #1b2a34;
-      --text: #edf3f7;
-      --text-muted: #93a7b4;
-      --primary: #38bdf8;
-      --primary-light: #163242;
-      --border: #243642;
-      --accent-guideline: #c084fc;
-      --accent-guideline-bg: #2e1b46;
-      --accent-rct: #38bdf8;
-      --accent-rct-bg: #133147;
-      --accent-meta: #34d399;
-      --accent-meta-bg: #11382c;
-      --accent-obs: #fbbf24;
-      --accent-obs-bg: #3a2a10;
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --surface-soft: #1b2b35;
+      --text: #e8f1f5;
+      --text-muted: #93aab8;
+      --primary: #279ab3;
+      --primary-light: rgba(39, 154, 179, 0.16);
+      --border: #253844;
+      --accent-guideline: #c4b5fd;
+      --accent-guideline-bg: rgba(124, 58, 237, 0.22);
+      --accent-rct: #7dd3fc;
+      --accent-rct-bg: rgba(3, 105, 161, 0.24);
+      --accent-meta: #5eead4;
+      --accent-meta-bg: rgba(15, 118, 110, 0.24);
+      --accent-review: #fcd34d;
+      --accent-review-bg: rgba(180, 83, 9, 0.24);
+      --accent-obs: #cbd5e1;
+      --accent-obs-bg: rgba(71, 85, 105, 0.28);
+      --star: #fbbf24;
+      --star-bg: rgba(217, 119, 6, 0.22);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
+      margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
       padding-bottom: 44px;
-      transition: background 0.25s, color 0.25s;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    header {
-      background: linear-gradient(135deg, #0b3c49 0%, #13687c 100%);
-      color: #ffffff;
-      padding: 22px 18px 20px;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
-      box-shadow: 0 6px 20px rgba(11, 60, 73, 0.25);
-    }
-
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-
-    .badge-week {
-      background: rgba(255, 255, 255, 0.16);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    }
-
-    .theme-btn {
-      background: rgba(255, 255, 255, 0.18);
-      border: none;
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, #0b4654 0%, #0f5c6e 60%, #17788f 100%);
       color: #fff;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 15px 16px 14px;
+      box-shadow: 0 4px 14px rgba(11, 70, 84, 0.2);
     }
 
-    header h1 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-    }
-
-    header p {
-      font-size: 13.5px;
-      opacity: 0.9;
-      margin-top: 3px;
-    }
-
-    .container {
-      max-width: 680px;
+    .topbar-inner {
+      max-width: 820px;
       margin: 0 auto;
-      padding: 16px;
     }
 
-    .filters {
+    .topbar-top {
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 14px;
-      scrollbar-width: none;
-    }
-    .filters::-webkit-scrollbar { display: none; }
-
-    .filter-chip {
-      background: var(--surface);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .filter-chip.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    body.dark .filter-chip.active {
-      color: #09151c;
-    }
-
-    .summary-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .summary-box h2 {
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--primary);
-      margin-bottom: 6px;
-    }
-
-    .summary-box p {
-      font-size: 14px;
-      color: var(--text);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
       align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .tag-guideline { background: var(--accent-guideline-bg); color: var(--accent-guideline); }
-    .tag-rct { background: var(--accent-rct-bg); color: var(--accent-rct); }
-    .tag-meta { background: var(--accent-meta-bg); color: var(--accent-meta); }
-    .tag-obs { background: var(--accent-obs-bg); color: var(--accent-obs); }
-    .tag-topic { background: var(--surface-soft); color: var(--text-muted); }
-
-    .card h3 {
-      font-size: 17px;
-      line-height: 1.35;
-      margin-bottom: 6px;
-      font-weight: 700;
-    }
-
-    .journal {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-      font-weight: 500;
-    }
-
-    .takehome {
-      background: var(--primary-light);
-      border-radius: 12px;
-      padding: 11px 13px;
-      margin-bottom: 12px;
-      font-size: 14px;
-    }
-
-    .takehome strong {
-      color: var(--primary);
-      display: block;
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 2px;
-    }
-
-    .section-row {
-      margin-bottom: 10px;
-      font-size: 14px;
-    }
-
-    .section-label {
-      font-weight: 700;
-      font-size: 12px;
-      color: var(--text-muted);
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    .card-footer {
-      display: flex;
       justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .topbar-controls {
+      display: flex;
       align-items: center;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
-    .btn-link {
-      text-decoration: none;
-      background: var(--primary);
+    .week-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       color: #fff;
-      font-size: 13px;
+      font-size: 0.75rem;
       font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 10px;
-    }
-
-    body.dark .btn-link {
-      color: #08131a;
-    }
-
-    .save-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .save-btn.saved {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 18px;
-      color: var(--text-muted);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      font-size: 14px;
-    }
-  </style>
-</head>
-<body>
-
-  <header>
-    <div class="header-top">
-      <span class="badge-week" id="weekLabel">Report Settimanale • Pneumologia</span>
-      <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Notte</button>
-    </div>
-    <h1>🫁 Pneumologia Digest</h1>
-    <p>Studi rilevanti e linee guida su tutta la patologia respiratoria</p>
-  </header>
-
-  <div class="container">
-    <div class="filters" id="filters">
-      <button class="filter-chip active" data-filter="ALL">Tutti</button>
-      <button class="filter-chip" data-filter="Linee Guida">Linee Guida</button>
-      <button class="filter-chip" data-filter="Asma & BPCO">Asma & BPCO</button>
-      <button class="filter-chip" data-filter="Terapia Intensiva & NIV">Terapia Intensiva & NIV</button>
-      <button class="filter-chip" data-filter="Interstiziopatie (ILD)">Interstiziopatie</button>
-      <button class="filter-chip" data-filter="Oncologia Toracica">Oncologia</button>
-      <button class="filter-chip" data-filter="Infezioni & Pleura">Infezioni & Pleura</button>
-    </div>
-
-    <div class="summary-box">
-      <h2>Sintesi della settimana</h2>
-      <p id="weeklySummary">Panoramica settimanale su terapia intensiva respiratoria, ostruzione bronchiale, interstiziopatie polmonari e oncologia toracica.</p>
-    </div>
-
-    <div id="cardsContainer"></div>
-  </div>
-
-  <script>
-    const FALLBACK_DATA = {
-      weekLabel: "Anteprima • Pneumologia generale",
-      summary: "Selezione dimostrativa su più branche della pneumologia in attesa del collegamento al file settimanale automatico (data.json).",
-      studies: [
-        {
-          id: "p1",
-          type: "Linee Guida",
-          typeClass: "tag-guideline",
-          topic: "Terapia Intensiva & NIV",
-          title: "Monitoraggio precoce del fallimento di HFNC nell'insufficienza respiratoria ipossiemica acuta",
-          journal: "European Respiratory Journal • Documento di consenso",
-          takehome: "Valutazione seriale di ROX index e sforzo respiratorio per non ritardare l'intubazione nei casi ad alto rischio.",
-          design: "Consensus multidisciplinare su studi prospettici e RCT.",
-          results: "ROX < 3.85 persistente a 6-12h associato a maggior rischio di fallimento; attenzione particolare ai pazienti con ipossiemia severa.",
-          limits: "Soglie da interpretare con cautela nei pazienti immunodepressi o ipercapnici.",
-          url: "https://pubmed.ncbi.nlm.nih.gov/"
-        },
-        {
-          id: "p2",
-          type: "RCT",
-          typeClass: "tag-rct",
-          topic: "Asma & BPCO",
-          title: "Strategia terapeutica inalatoria e controllo delle riacutizzazioni nell'asma grave e nella BPCO sintomatica",
-          journal: "The Lancet Respiratory Medicine • Trial clinico",
-          takehome: "Conferma dell'importanza di aderire alla terapia di mantenimento e rivalutare precocemente il fenotipo in caso di riacutizzazioni ricorrenti.",
-          design: "Studio controllato randomizzato multicentrico.",
-          results: "Riduzione del tasso annuo di riacutizzazioni moderate-severe e miglioramento dei punteggi sintomatologici.",
-          limits: "Durata del follow-up da considerare per la valutazione degli esiti a lunghissimo termine.",
-          url: "https://pubmed.ncbi.nlm.nih.gov/"
-        },
-        {
-          id: "p3",
-          type: "Osservazionale",
-          typeClass: "tag-obs",
-          topic: "Interstiziopatie (ILD)",
-          title: "Inquadramento multidisciplinare e traiettoria funzionale nelle pneumopatie interstiziali fibrosanti",
-          journal: "CHEST • Studio di coorte",
-          takehome: "La discussione multidisciplinare precoce e il monitoraggio di FVC e DLCO restano centrali per intercettare la progressione.",
-          design: "Coorte clinica con follow-up funzionale e radiologico.",
-          results: "Identificazione di fattori clinico-funzionali associati a declino più rapido della capacità vitale forzata.",
-          limits: "Disegno osservazionale soggetto a possibili fattori confondenti residui.",
-          url: "https://pubmed.ncbi.nlm.nih.gov/"
-        },
-        {
-          id: "p4",
-          type: "Metanalisi",
-          typeClass: "tag-meta",
-          topic: "Oncologia Toracica",
-          title: "Trattamenti multimodali e biomarcatori nel carcinoma polmonare non a piccole cellule (NSCLC)",
-          journal: "Journal of Thoracic Oncology • Revisione sistematica e metanalisi",
-          takehome: "La profilazione molecolare e la selezione basata sui biomarcatori guidano in modo sempre più mirato le strategie terapeutiche.",
-          design: "Metanalisi di studi clinici controllati.",
-          results: "Beneficio su sopravvivenza libera da progressione e risposta obiettiva nei sottogruppi selezionati.",
-          limits: "Eterogeneità tra linee di trattamento e criteri di selezione dei pazienti.",
-          url: "https://pubmed.ncbi.nlm.nih.gov/"
-        }
-      ]
-    };
-
-    let reportData = FALLBACK_DATA;
-    let currentFilter = "ALL";
-    let savedIds = JSON.parse(localStorage.getItem("savedStudies") || "[]");
-
-    function getTypeClass(type = "") {
-      const t = type.toLowerCase();
-      if (t.includes("guideline") || t.includes("linee guida") || t.includes("consensus")) return "tag-guideline";
-      if (t.includes("meta") || t.includes("systematic")) return "tag-meta";
-      if (t.includes("rct") || t.includes("randomized") || t.includes("trial")) return "tag-rct";
-      return "tag-obs";
-    }
-
-    function renderAll() {
-      document.getElementById("weekLabel").textContent = reportData.weekLabel || "Report Settimanale • Pneumologia";
-      document.getElementById("weeklySummary").textContent = reportData.summary || "";
-
-      const container = document.getElementById("cardsContainer");
-      const studies = reportData.studies || [];
-      const filtered = currentFilter === "ALL"
-        ? studies
-        : studies.filter(s => s.topic === currentFilter || s.type === currentFilter);
-
-      if (!filtered.length) {
-        container.innerHTML = `<div class="empty-state">Nessuno studio in questa categoria per il periodo selezionato.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(s => {
-        const isSaved = savedIds.includes(s.id);
-        const badgeClass = s.typeClass || getTypeClass(s.type);
-        return `
-          <article class="card">
-            <div class="card-meta">
-              <span class="tag ${badgeClass}">${s.type || "Studio"}</span>
-              <span class="tag tag-topic">${s.topic || "Pneumologia"}</span>
-            </div>
-            <h3>${s.title}</h3>
-            <div class="journal">${s.journal || ""}</div>
-
-            <div class="takehome">
-              <strong>Messaggio chiave clinico</strong>
-              ${s.takehome || ""}
-            </div>
-
-            <div class="section-row">
-              <span class="section-label">Disegno & Popolazione</span>
-              ${s.design || ""}
-            </div>
-
-            <div class="section-row">
-              <span class="section-label">Risultati principali</span>
-              ${s.results || ""}
-            </div>
-
-            <div class="section-row">
-              <span class="section-label">Limiti / Note critiche</span>
-              ${s.limits || ""}
-            </div>
-
-            <div class="card-footer">
-              <button class="save-btn ${isSaved ? 'saved' : ''}" onclick="toggleSave('${s.id}')">
-                ${isSaved ? '★ Salvato' : '☆ Salva'}
-              </button>
-              <a href="${s.url || 'https://pubmed.ncbi.nlm.nih.gov/'}" target="_blank" rel="noopener" class="btn-link">Apri su PubMed →</a>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function toggleSave(id) {
-      if (savedIds.includes(id)) {
-        savedIds = savedIds.filter(x => x !== id);
-      } else {
-        savedIds.push(id);
-      }
-      localStorage.setItem("savedStudies", JSON.stringify(savedIds));
-      renderAll();
-    }
-
-    function toggleTheme() {
-      document.body.classList.toggle("dark");
-      const isDark = document.body.classList.contains("dark");
-      document.getElementById("themeBtn").textContent = isDark ? "☀️ Giorno" : "🌙 Notte";
-      localStorage.setItem("ricuTheme", isDark ? "dark" : "light");
-    }
-
-    document.querySelectorAll(".filter-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-chip").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
-        renderAll();
-      });
-    });
-
-    if (localStorage.getItem("ricuTheme") === "dark") {
-      document.body.classList.add("dark");
-      document.getElementById("themeBtn").textContent = "☀️ Giorno";
-    }
-
-    // Carica automaticamente il report settimanale reale se presente
-    fetch("./data.json?t=" + Date.now())
-      .then(res => res.ok ? res.json() : null)
-      .then(json => {
-        if (json && Array.isArray(json.studies) && json.studies.length > 0) {
-          reportData = json;
-        }
-        renderAll();
-      })
-      .catch(() => renderAll());
-  </script>
-</body>
-</html>
+      padding: 4px 10px;
+      border-radius:
