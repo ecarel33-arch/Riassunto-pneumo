@@ -107,7 +107,7 @@ def build_report(articles: list[dict], week_label: str) -> dict:
     prompt = f"""
 Sei un assistente clinico-scientifico per uno pneumologo che lavora in Pneumologia e Terapia Intensiva Respiratoria.
 Analizza ESCLUSIVAMENTE gli articoli forniti qui sotto (indicizzati su PubMed nella {week_label}).
-Non aggiungere numeri, farmaci, dosaggi o conclusioni non presenti nell'abstract. Se un dato manca, scrivi "Non specificato nell'abstract".
+Non aggiungere numeri, farmaci, dosaggi, endpoint o conclusioni non presenti nell'abstract. Se un dato manca, scrivi "Non specificato nell'abstract".
 
 Restituisci SOLO un oggetto JSON valido (nessun testo extra o markdown ```json) con questa struttura esatta:
 {{
@@ -124,6 +124,7 @@ Restituisci SOLO un oggetto JSON valido (nessun testo extra o markdown ```json) 
       "design": "Disegno e popolazione dall'abstract",
       "results": "Risultati principali e numeri chiave dall'abstract",
       "limits": "Limiti espliciti o metodologici dall'abstract",
+      "deepDive": "Approfondimento chiaro ed esteso in italiano (6-10 frasi ben articolate, basato esclusivamente sull'abstract) che spieghi: il razionale/contesto clinico, come è stato condotto lo studio o la revisione, i risultati più rilevanti con eventuali dati riportati, cosa significa nella pratica clinica respiratoria e quali sono le cautele o i limiti dichiarati.",
       "url": "[https://pubmed.ncbi.nlm.nih.gov/](https://pubmed.ncbi.nlm.nih.gov/)..."
     }}
   ]
