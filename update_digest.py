@@ -1,0 +1,159 @@
+import json
+import os
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta
+import requests
+from google import genai
+
+OUTPUT_FILE = "data.json"
+
+PNEUMO_QUERY = (
+    '("Pulmonary Medicine"[Mesh] OR "Lung Diseases"[Mesh] OR "Respiratory Tract Diseases"[Mesh] OR '
+    '"Asthma"[Mesh] OR "Pulmonary Disease, Chronic Obstructive"[Mesh] OR '
+    '"Lung Diseases, Interstitial"[Mesh] OR "Lung Neoplasms"[Mesh] OR '
+    '"Respiration, Artificial"[Mesh] OR "Noninvasive Ventilation"[Mesh] OR '
+    '"Respiratory Insufficiency"[Mesh] OR "Pneumonia"[Mesh] OR "Pleural Diseases"[Mesh] OR '
+    '"Sleep Apnea Syndromes"[Mesh] OR "Pulmonary Embolism"[Mesh] OR "Bronchiectasis"[Mesh]) '
+    'AND ("Guideline"[Publication Type] OR "Practice Guideline"[Publication Type] OR '
+    '"Consensus Development Conference"[Publication Type] OR "Randomized Controlled Trial"[Publication Type] OR '
+    '"Meta-Analysis"[Publication Type] OR "Systematic Review"[Publication Type] OR '
+    '"guideline"[Title/Abstract] OR "guidelines"[Title/Abstract] OR "consensus"[Title/Abstract] OR '
+    '"randomized"[Title/Abstract] OR "meta-analysis"[Title/Abstract])'
+)
+
+
+def fetch_pubmed_ids(query: str, days: int = 7, retmax: int = 25) -> list[str]:
+    mindate = (datetime.utcnow() - timedelta(days=days)).strftime("%Y/%m/%d")
+    maxdate = datetime.utcnow().strftime("%Y/%m/%d")
+
+    url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
+    params = {
+        "db": "pubmed",
+        "term": query,
+        "datetype": "pdat",
+        "mindate": mindate,
+        "maxdate": maxdate,
+        "retmode": "json",
+        "retmax": retmax,
+        "sort": "pub date",
+    }
+    resp = requests.get(url, params=params, timeout=25)
+    resp.raise_for_status()
+    return resp.json().get("esearchresult", {}).get("idlist", [])
+
+
+def fetch_articles(pmids: list[str]) -> list[dict]:
+    if not pmids:
+        return []
+
+    sum_resp = requests.get(
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+        params={"db": "pubmed", "id": ",".join(pmids), "retmode": "json"},
+        timeout=25,
+    )
+    sum_resp.raise_for_status()
+    sum_data = sum_resp.json().get("result", {})
+
+    fetch_resp = requests.get(
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+        params={"db": "pubmed", "id": ",".join(pmids), "retmode": "xml"},
+        timeout=35,
+    )
+    fetch_resp.raise_for_status()
+
+    abstracts = {}
+    root = ET.fromstring(fetch_resp.text)
+    for article in root.findall(".//PubmedArticle"):
+        pmid_el = article.find(".//MedlineCitation/PMID")
+        if pmid_el is None or not pmid_el.text:
+            continue
+        pmid = pmid_el.text.strip()
+        abs_parts = [
+            "".join(ab.itertext()).strip()
+            for ab in article.findall(".//Abstract/AbstractText")
+        ]
+        abstract_text = "\n".join([p for p in abs_parts if p])
+        if abstract_text:
+            abstracts[pmid] = abstract_text
+
+    articles = []
+    for pmid in pmids:
+        item = sum_data.get(pmid)
+        if not item or pmid not in abstracts:
+            continue
+        articles.append({
+            "id": pmid,
+            "title": item.get("title", "Senza titolo").rstrip("."),
+            "journal": item.get("source", ""),
+            "pubdate": item.get("pubdate", ""),
+            "pubtypes": item.get("pubtype", []),
+            "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
+            "abstract": abstracts[pmid],
+        })
+    return articles[:14]
+
+
+def build_report(articles: list[dict]) -> dict:
+    api_key = os.environ["GEMINI_API_KEY"]
+    client = genai.Client(api_key=api_key)
+
+    prompt = f"""
+Sei un assistente clinico-scientifico per uno pneumologo che lavora in Pneumologia e Terapia Intensiva Respiratoria.
+Analizza ESCLUSIVAMENTE gli articoli forniti qui sotto (pubblicati/indicizzati su PubMed nell'ultima settimana).
+Non aggiungere numeri, farmaci, dosaggi o conclusioni non presenti nell'abstract. Se un dato manca, scrivi "Non specificato nell'abstract".
+
+Restituisci SOLO un oggetto JSON valido (nessun testo extra o markdown ```json) con questa struttura esatta:
+{{
+  "weekLabel": "Settimana del ...",
+  "summary": "Sintesi breve in italiano (2-3 frasi) sui temi principali della settimana in pneumologia.",
+  "studies": [
+    {{
+      "id": "pmid",
+      "type": "Linee Guida | RCT | Metanalisi | Revisione | Osservazionale",
+      "topic": "Linee Guida | Asma & BPCO | Terapia Intensiva & NIV | Interstiziopatie (ILD) | Oncologia Toracica | Infezioni & Pleura",
+      "title": "Titolo in italiano chiaro e fedele all'originale",
+      "journal": "Nome rivista • Data",
+      "takehome": "Messaggio chiave clinico in 1-2 frasi basato sull'abstract",
+      "design": "Disegno e popolazione dall'abstract",
+      "results": "Risultati principali e numeri chiave dall'abstract",
+      "limits": "Limiti espliciti o metodologici dall'abstract",
+      "url": "[https://pubmed.ncbi.nlm.nih.gov/](https://pubmed.ncbi.nlm.nih.gov/)..."
+    }}
+  ]
+}}
+
+Articoli:
+{json.dumps(articles, ensure_ascii=False)}
+"""
+
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
+        config={"response_mime_type": "application/json"},
+    )
+    raw = (response.text or "").strip()
+    parsed = json.loads(raw)
+    if not parsed.get("weekLabel"):
+        parsed["weekLabel"] = f"Aggiornamento {datetime.utcnow().strftime('%d/%m/%Y')} • Pneumologia"
+    return parsed
+
+
+def main():
+    pmids = fetch_pubmed_ids(PNEUMO_QUERY, days=7, retmax=25)
+    articles = fetch_articles(pmids)
+
+    if not articles:
+        data = {
+            "weekLabel": f"Aggiornamento {datetime.utcnow().strftime('%d/%m/%Y')} • Pneumologia",
+            "summary": "Nessun nuovo articolo con abstract corrispondente ai filtri negli ultimi 7 giorni.",
+            "studies": [],
+        }
+    else:
+        data = build_report(articles)
+
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+if __name__ == "__main__":
+    main()
