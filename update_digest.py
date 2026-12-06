@@ -1,187 +1,565 @@
-import json
-import os
-import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta
-import requests
-from google import genai
-
-OUTPUT_FILE = "data.json"
-
-PNEUMO_QUERY = (
-    '("Pulmonary Medicine"[Mesh] OR "Lung Diseases"[Mesh] OR "Respiratory Tract Diseases"[Mesh] OR '
-    '"Asthma"[Mesh] OR "Pulmonary Disease, Chronic Obstructive"[Mesh] OR '
-    '"Lung Diseases, Interstitial"[Mesh] OR "Lung Neoplasms"[Mesh] OR '
-    '"Respiration, Artificial"[Mesh] OR "Noninvasive Ventilation"[Mesh] OR '
-    '"Respiratory Insufficiency"[Mesh] OR "Pneumonia"[Mesh] OR "Pleural Diseases"[Mesh] OR '
-    '"Sleep Apnea Syndromes"[Mesh] OR "Pulmonary Embolism"[Mesh] OR "Bronchiectasis"[Mesh]) '
-    'AND ("Guideline"[Publication Type] OR "Practice Guideline"[Publication Type] OR '
-    '"Consensus Development Conference"[Publication Type] OR "Randomized Controlled Trial"[Publication Type] OR '
-    '"Meta-Analysis"[Publication Type] OR "Systematic Review"[Publication Type] OR '
-    '"guideline"[Title/Abstract] OR "guidelines"[Title/Abstract] OR "consensus"[Title/Abstract] OR '
-    '"randomized"[Title/Abstract] OR "meta-analysis"[Title/Abstract])'
-)
-
-
-def fetch_pubmed_ids(query: str, days: int = 7, retmax: int = 25) -> list[str]:
-    mindate = (datetime.utcnow() - timedelta(days=days)).strftime("%Y/%m/%d")
-    maxdate = datetime.utcnow().strftime("%Y/%m/%d")
-
-    url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
-    params = {
-        "db": "pubmed",
-        "term": query,
-        "datetype": "edat",
-        "mindate": mindate,
-        "maxdate": maxdate,
-        "retmode": "json",
-        "retmax": retmax,
-        "sort": "pub date",
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0f5c6e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Pneumologia Digest — Report Settimanale</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --surface-soft: #eef3f6;
+      --text: #13222b;
+      --text-muted: #536875;
+      --primary: #0f5c6e;
+      --primary-light: #e0f2f5;
+      --border: #dce5ea;
+      --accent-guideline: #7c3aed;
+      --accent-guideline-bg: #f3e8ff;
+      --accent-rct: #0369a1;
+      --accent-rct-bg: #e0f2fe;
+      --accent-meta: #0f766e;
+      --accent-meta-bg: #ccfbf1;
+      --accent-review: #b45309;
+      --accent-review-bg: #fef3c7;
+      --accent-obs: #475569;
+      --accent-obs-bg: #f1f5f9;
+      --star: #d97706;
+      --star-bg: #fef3c7;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(19, 34, 43, 0.06);
     }
-    resp = requests.get(url, params=params, timeout=25)
-    resp.raise_for_status()
-    return resp.json().get("esearchresult", {}).get("idlist", [])
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-def fetch_articles(pmids: list[str]) -> list[dict]:
-    if not pmids:
-        return []
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.48;
+      padding-bottom: 40px;
+    }
 
-    sum_resp = requests.get(
-        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
-        params={"db": "pubmed", "id": ",".join(pmids), "retmode": "json"},
-        timeout=25,
-    )
-    sum_resp.raise_for_status()
-    sum_data = sum_resp.json().get("result", {})
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, #0b4654 0%, #0f5c6e 60%, #17788f 100%);
+      color: #fff;
+      padding: 16px 16px 14px;
+      box-shadow: 0 4px 14px rgba(11, 70, 84, 0.18);
+    }
 
-    fetch_resp = requests.get(
-        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
-        params={"db": "pubmed", "id": ",".join(pmids), "retmode": "xml"},
-        timeout=35,
-    )
-    fetch_resp.raise_for_status()
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
 
-    abstracts = {}
-    root = ET.fromstring(fetch_resp.text)
-    for article in root.findall(".//PubmedArticle"):
-        pmid_el = article.find(".//MedlineCitation/PMID")
-        if pmid_el is None or not pmid_el.text:
-            continue
-        pmid = pmid_el.text.strip()
-        abs_parts = [
-            "".join(ab.itertext()).strip()
-            for ab in article.findall(".//Abstract/AbstractText")
-        ]
-        abstract_text = "\n".join([p for p in abs_parts if p])
-        if abstract_text:
-            abstracts[pmid] = abstract_text
+    .topbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-    articles = []
-    for pmid in pmids:
-        item = sum_data.get(pmid)
-        if not item or pmid not in abstracts:
-            continue
-        articles.append({
-            "id": pmid,
-            "title": item.get("title", "Senza titolo").rstrip("."),
-            "journal": item.get("source", ""),
-            "pubdate": item.get("pubdate", ""),
-            "pubtypes": item.get("pubtype", []),
-            "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
-            "abstract": abstracts[pmid],
-        })
-    return articles[:14]
+    .app-title {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
 
+    .week-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
 
-def get_week_label(days: int = 7) -> str:
-    end_dt = datetime.utcnow()
-    start_dt = end_dt - timedelta(days=days)
-    return f"Settimana {start_dt.strftime('%d/%m')} – {end_dt.strftime('%d/%m/%Y')} • Pneumologia"
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
 
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 14px 0;
+    }
 
-def build_report(articles: list[dict], week_label: str) -> dict:
-    api_key = os.environ["GEMINI_API_KEY"]
-    client = genai.Client(api_key=api_key)
+    .digest-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
 
-    prompt = f"""
-Sei un assistente clinico-scientifico per uno pneumologo che lavora in Pneumologia e Terapia Intensiva Respiratoria.
-Analizza ESCLUSIVAMENTE gli articoli forniti qui sotto (indicizzati su PubMed nella {week_label}).
-Non aggiungere numeri, farmaci, dosaggi o conclusioni non presenti nell'abstract. Se un dato manca, scrivi "Non specificato nell'abstract".
+    .digest-summary-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
 
-Restituisci SOLO un oggetto JSON valido (nessun testo extra o markdown ```json) con questa struttura esatta:
-{{
-  "weekLabel": "{week_label}",
-  "summary": "Sintesi breve in italiano (2-3 frasi) sui temi principali della settimana in pneumologia.",
-  "studies": [
-    {{
-      "id": "pmid",
-      "type": "Linee Guida | RCT | Metanalisi | Revisione | Osservazionale",
-      "topic": "Linee Guida | Asma & BPCO | Terapia Intensiva & NIV | Interstiziopatie (ILD) | Oncologia Toracica | Infezioni & Pleura",
-      "title": "Titolo in italiano chiaro e fedele all'originale",
-      "journal": "Nome rivista • Data",
-      "takehome": "Messaggio chiave clinico in 1-2 frasi basato sull'abstract",
-      "design": "Disegno e popolazione dall'abstract",
-      "results": "Risultati principali e numeri chiave dall'abstract",
-      "limits": "Limiti espliciti o metodologici dall'abstract",
-      "url": "[https://pubmed.ncbi.nlm.nih.gov/](https://pubmed.ncbi.nlm.nih.gov/)..."
-    }}
-  ]
-}}
+    .digest-summary p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
 
-Articoli:
-{json.dumps(articles, ensure_ascii=False)}
-"""
+    .filters-wrap {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
 
-    candidate_models = [
-        "gemini-3.1-flash-lite",
-        "gemini-3.1-flash-lite-preview",
-        "gemini-3-flash-preview",
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
-    ]
+    .filters-wrap::-webkit-scrollbar {
+      display: none;
+    }
 
-    last_err = None
-    response = None
-    for model_name in candidate_models:
-        try:
-            response = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-                config={"response_mime_type": "application/json"},
-            )
-            print(f"Modello utilizzato: {model_name}")
-            break
-        except Exception as e:
-            print(f"Modello {model_name} non disponibile: {e}")
-            last_err = e
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
 
-    if response is None:
-        raise RuntimeError(f"Nessun modello compatibile trovato. Ultimo errore: {last_err}")
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
-    raw = (response.text or "").strip()
-    parsed = json.loads(raw)
-    parsed["weekLabel"] = week_label
-    return parsed
+    .chip.saved-chip.active {
+      background: #b45309;
+      border-color: #b45309;
+      color: #fff;
+    }
 
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
 
-def main():
-    days = 7
-    week_label = get_week_label(days=days)
-    pmids = fetch_pubmed_ids(PNEUMO_QUERY, days=days, retmax=25)
-    articles = fetch_articles(pmids)
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
 
-    if not articles:
-        data = {
-            "weekLabel": week_label,
-            "summary": "Nessun nuovo articolo con abstract corrispondente ai filtri negli ultimi 7 giorni.",
-            "studies": [],
+    .type-pill {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .type-Linee\ Guida { background: var(--accent-guideline-bg); color: var(--accent-guideline); }
+    .type-RCT { background: var(--accent-rct-bg); color: var(--accent-rct); }
+    .type-Metanalisi { background: var(--accent-meta-bg); color: var(--accent-meta); }
+    .type-Revisione { background: var(--accent-review-bg); color: var(--accent-review); }
+    .type-Osservazionale { background: var(--accent-obs-bg); color: var(--accent-obs); }
+
+    .topic-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .study-title {
+      margin: 0 0 6px;
+      font-size: 1.03rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .journal-line {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .takehome {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .takehome strong {
+      color: var(--primary);
+    }
+
+    .details {
+      display: none;
+      border-top: 1px dashed var(--border);
+      margin-top: 10px;
+      padding-top: 10px;
+      font-size: 0.88rem;
+    }
+
+    .details.open {
+      display: block;
+    }
+
+    .detail-row {
+      margin-bottom: 8px;
+    }
+
+    .detail-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-label {
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-primary {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: transparent;
+    }
+
+    .btn-saved {
+      background: var(--star-bg);
+      color: var(--star);
+      border-color: #fcd34d;
+    }
+
+    .empty-state {
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 18px;
+      color: var(--text-muted);
+      box-shadow: var(--shadow);
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      padding: 0 4px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-top">
+        <h1 class="app-title">Pneumologia Digest</h1>
+        <span id="weekBadge" class="week-badge">Caricamento...</span>
+      </div>
+      <p class="subtitle">Sintesi settimanale • Pneumologia &amp; Terapia Intensiva Respiratoria</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="digest-summary" aria-live="polite">
+      <div id="summaryLabel" class="digest-summary-label">Sintesi della settimana</div>
+      <p id="digestSummary">Caricamento degli ultimi studi...</p>
+    </section>
+
+    <nav id="filtersBar" class="filters-wrap" aria-label="Filtri per ambito"></nav>
+
+    <section id="studiesList"></section>
+
+    <p class="footer-note">
+      Schede sintetizzate automaticamente dagli abstract indicizzati su PubMed. I salvataggi restano memorizzati esclusivamente sul dispositivo in uso.
+    </p>
+  </main>
+
+  <script>
+    const SAVED_STORAGE_KEY = "pneumo_digest_saved_studies_v1";
+
+    const TOPICS = [
+      "Tutti",
+      "Linee Guida",
+      "Asma & BPCO",
+      "Terapia Intensiva & NIV",
+      "Interstiziopatie (ILD)",
+      "Oncologia Toracica",
+      "Infezioni & Pleura"
+    ];
+
+    const FALLBACK_DATA = {
+      weekLabel: "Anteprima • Pneumologia",
+      summary: "Selezione dimostrativa su più branche della pneumologia in attesa del collegamento al file settimanale automatico (data.json).",
+      studies: [
+        {
+          id: "demo-1",
+          type: "Linee Guida",
+          topic: "Terapia Intensiva & NIV",
+          title: "Aggiornamento raccomandazioni su ossigenoterapia ad alti flussi e NIV nell'insufficienza respiratoria acuta",
+          journal: "Intensive Care / Pneumologia • Anteprima",
+          takehome: "Confronto operativo tra HFNC, NIV e gestione del drive respiratorio per ridurre il rischio di intubazione e P-SILI.",
+          design: "Revisione strutturata di evidenze cliniche in terapia intensiva respiratoria e reparti ad alta intensità.",
+          results: "Indicazioni pratiche su selezione dell'interfaccia, monitoraggio del lavoro respiratorio e timing della scalata terapeutica.",
+          limits: "Dati dimostrativi locali; verranno sostituiti dal report generato automaticamente da PubMed.",
+          url: "https://pubmed.ncbi.nlm.nih.gov/"
         }
-    else:
-        data = build_report(articles, week_label=week_label)
+      ]
+    };
 
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    let currentReport = FALLBACK_DATA;
+    let activeFilter = "Tutti";
+    let savedStudiesMap = loadSavedStudies();
 
+    function loadSavedStudies() {
+      try {
+        const raw = localStorage.getItem(SAVED_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
 
-if __name__ == "__main__":
-    main()
+    function persistSavedStudies() {
+      try {
+        localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(savedStudiesMap));
+      } catch (_) {}
+    }
+
+    function toggleSaveStudy(studyId) {
+      if (savedStudiesMap[studyId]) {
+        delete savedStudiesMap[studyId];
+      } else {
+        const found = (currentReport.studies || []).find((s) => s.id === studyId);
+        if (found) {
+          savedStudiesMap[studyId] = found;
+        }
+      }
+      persistSavedStudies();
+      renderFilters();
+      renderStudies();
+    }
+
+    function renderFilters() {
+      const bar = document.getElementById("filtersBar");
+      const savedCount = Object.keys(savedStudiesMap).length;
+      bar.innerHTML = "";
+
+      const savedBtn = document.createElement("button");
+      savedBtn.type = "button";
+      savedBtn.className = `chip saved-chip ${activeFilter === "__SAVED__" ? "active" : ""}`;
+      savedBtn.textContent = `★ Salvati (${savedCount})`;
+      savedBtn.onclick = () => {
+        activeFilter = "__SAVED__";
+        renderFilters();
+        renderSummaryHeader();
+        renderStudies();
+      };
+      bar.appendChild(savedBtn);
+
+      TOPICS.forEach((topic) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip ${activeFilter === topic ? "active" : ""}`;
+        btn.textContent = topic;
+        btn.onclick = () => {
+          activeFilter = topic;
+          renderFilters();
+          renderSummaryHeader();
+          renderStudies();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderSummaryHeader() {
+      const labelEl = document.getElementById("summaryLabel");
+      const summaryEl = document.getElementById("digestSummary");
+
+      if (activeFilter === "__SAVED__") {
+        const count = Object.keys(savedStudiesMap).length;
+        labelEl.textContent = "Archivio personale su questo dispositivo";
+        summaryEl.textContent = count > 0
+          ? `Hai ${count} ${count === 1 ? "articolo salvato" : "articoli salvati"} in locale, disponibili anche per le settimane passate.`
+          : "Non hai ancora salvato alcun articolo. Tocca «☆ Salva» su una scheda per ritrovarla qui.";
+      } else {
+        labelEl.textContent = "Sintesi della settimana";
+        summaryEl.textContent = currentReport.summary || "";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderStudies() {
+      const listEl = document.getElementById("studiesList");
+      let studies = [];
+
+      if (activeFilter === "__SAVED__") {
+        studies = Object.values(savedStudiesMap).reverse();
+      } else if (activeFilter === "Tutti") {
+        studies = currentReport.studies || [];
+      } else {
+        studies = (currentReport.studies || []).filter((s) => s.topic === activeFilter);
+      }
+
+      if (!studies.length) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            ${activeFilter === "__SAVED__"
+              ? "Nessun articolo salvato al momento su questo dispositivo."
+              : "Nessuno studio trovato per questo filtro in questa settimana."}
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = studies.map((study) => {
+        const isSaved = Boolean(savedStudiesMap[study.id]);
+        const safeType = escapeHtml(study.type || "Revisione");
+        const safeTopic = escapeHtml(study.topic || "Pneumologia");
+        const safeId = escapeHtml(study.id);
+
+        return `
+          <article class="card" data-id="${safeId}">
+            <div class="card-meta">
+              <span class="type-pill type-${safeType}">${safeType}</span>
+              <span class="topic-tag">${safeTopic}</span>
+            </div>
+            <h2 class="study-title">${escapeHtml(study.title)}</h2>
+            <div class="journal-line">${escapeHtml(study.journal)}</div>
+            <div class="takehome"><strong>Messaggio chiave:</strong> ${escapeHtml(study.takehome)}</div>
+
+            <div class="card-actions">
+              <button type="button" class="btn btn-primary" onclick="toggleDetails('${safeId}')">
+                Dettagli
+              </button>
+              <button type="button" class="btn ${isSaved ? "btn-saved" : ""}" onclick="toggleSaveStudy('${safeId}')">
+                ${isSaved ? "★ Salvato" : "☆ Salva"}
+              </button>
+              <a class="btn" href="${escapeHtml(study.url || "https://pubmed.ncbi.nlm.nih.gov/")}" target="_blank" rel="noopener noreferrer">
+                PubMed →
+              </a>
+            </div>
+
+            <div id="details-${safeId}" class="details">
+              <div class="detail-row">
+                <span class="detail-label">Disegno e popolazione</span>
+                ${escapeHtml(study.design)}
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Risultati principali</span>
+                ${escapeHtml(study.results)}
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Limiti</span>
+                ${escapeHtml(study.limits)}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleDetails(id) {
+      const el = document.getElementById(`details-${id}`);
+      if (el) {
+        el.classList.toggle("open");
+      }
+    }
+
+    async function init() {
+      document.getElementById("weekBadge").textContent = FALLBACK_DATA.weekLabel;
+      renderFilters();
+      renderSummaryHeader();
+      renderStudies();
+
+      try {
+        const resp = await fetch(`./data.json?v=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data && Array.isArray(data.studies)) {
+          currentReport = data;
+          document.getElementById("weekBadge").textContent = data.weekLabel || "Settimana corrente";
+          renderFilters();
+          renderSummaryHeader();
+          renderStudies();
+        }
+      } catch (_) {}
+    }
+
+    init();
+  </script>
+</body>
+</html>
