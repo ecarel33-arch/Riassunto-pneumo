@@ -30,7 +30,7 @@ def fetch_pubmed_ids(query: str, days: int = 7, retmax: int = 25) -> list[str]:
     params = {
         "db": "pubmed",
         "term": query,
-        "datetype": "pdat",
+        "datetype": "edat",
         "mindate": mindate,
         "maxdate": maxdate,
         "retmode": "json",
@@ -93,18 +93,24 @@ def fetch_articles(pmids: list[str]) -> list[dict]:
     return articles[:14]
 
 
-def build_report(articles: list[dict]) -> dict:
+def get_week_label(days: int = 7) -> str:
+    end_dt = datetime.utcnow()
+    start_dt = end_dt - timedelta(days=days)
+    return f"Settimana {start_dt.strftime('%d/%m')} – {end_dt.strftime('%d/%m/%Y')} • Pneumologia"
+
+
+def build_report(articles: list[dict], week_label: str) -> dict:
     api_key = os.environ["GEMINI_API_KEY"]
     client = genai.Client(api_key=api_key)
 
     prompt = f"""
 Sei un assistente clinico-scientifico per uno pneumologo che lavora in Pneumologia e Terapia Intensiva Respiratoria.
-Analizza ESCLUSIVAMENTE gli articoli forniti qui sotto (pubblicati/indicizzati su PubMed nell'ultima settimana).
+Analizza ESCLUSIVAMENTE gli articoli forniti qui sotto (indicizzati su PubMed nella {week_label}).
 Non aggiungere numeri, farmaci, dosaggi o conclusioni non presenti nell'abstract. Se un dato manca, scrivi "Non specificato nell'abstract".
 
 Restituisci SOLO un oggetto JSON valido (nessun testo extra o markdown ```json) con questa struttura esatta:
 {{
-  "weekLabel": "Settimana del ...",
+  "weekLabel": "{week_label}",
   "summary": "Sintesi breve in italiano (2-3 frasi) sui temi principali della settimana in pneumologia.",
   "studies": [
     {{
@@ -150,32 +156,28 @@ Articoli:
             last_err = e
 
     if response is None:
-        print("Modelli disponibili per questa chiave API:")
-        for m in client.models.list():
-            name = getattr(m, "name", str(m))
-            if "gemini" in name.lower():
-                print(" -", name)
         raise RuntimeError(f"Nessun modello compatibile trovato. Ultimo errore: {last_err}")
 
     raw = (response.text or "").strip()
     parsed = json.loads(raw)
-    if not parsed.get("weekLabel"):
-        parsed["weekLabel"] = f"Aggiornamento {datetime.utcnow().strftime('%d/%m/%Y')} • Pneumologia"
+    parsed["weekLabel"] = week_label
     return parsed
 
 
 def main():
-    pmids = fetch_pubmed_ids(PNEUMO_QUERY, days=7, retmax=25)
+    days = 7
+    week_label = get_week_label(days=days)
+    pmids = fetch_pubmed_ids(PNEUMO_QUERY, days=days, retmax=25)
     articles = fetch_articles(pmids)
 
     if not articles:
         data = {
-            "weekLabel": f"Aggiornamento {datetime.utcnow().strftime('%d/%m/%Y')} • Pneumologia",
+            "weekLabel": week_label,
             "summary": "Nessun nuovo articolo con abstract corrispondente ai filtri negli ultimi 7 giorni.",
             "studies": [],
         }
     else:
-        data = build_report(articles)
+        data = build_report(articles, week_label=week_label)
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
