@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="theme-color" content="#0f5c6e" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Pneumologia Digest — Report Settimanale</title>
@@ -355,7 +356,7 @@
       <div class="topbar-top">
         <h1 class="app-title">Pneumologia Digest</h1>
         <div class="topbar-controls">
-          <span id="weekBadge" class="week-badge">Caricamento...</span>
+          <span id="weekBadge" class="week-badge">Anteprima • Pneumologia</span>
           <button type="button" id="themeBtn" class="theme-btn" onclick="toggleTheme()">🌙 Scuro</button>
         </div>
       </div>
@@ -366,7 +367,7 @@
   <main class="container">
     <section class="digest-summary" aria-live="polite">
       <div id="summaryLabel" class="digest-summary-label">Sintesi della settimana</div>
-      <p id="digestSummary">Caricamento degli ultimi studi...</p>
+      <p id="digestSummary">Caricamento della sintesi settimanale...</p>
     </section>
 
     <nav id="filtersBar" class="filters-wrap" aria-label="Filtri per ambito"></nav>
@@ -422,7 +423,7 @@
         const rawMap = localStorage.getItem(SAVED_MAP_KEY);
         if (rawMap) {
           const parsed = JSON.parse(rawMap);
-          if (parsed && typeof parsed === "object") {
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
             map = parsed;
           }
         }
@@ -435,4 +436,214 @@
           if (Array.isArray(legacyIds)) {
             legacyIds.forEach((id) => {
               if (!map[id]) {
-                const found = (currentReport.studies || []).find((s) => s.id === id);
+                const found = (FALLBACK_DATA.studies || []).find((s) => s.id === id);
+                if (found) map[id] = found;
+              }
+            });
+          }
+        }
+      } catch (_) {}
+
+      return map;
+    }
+
+    function persistSavedMap() {
+      try {
+        localStorage.setItem(SAVED_MAP_KEY, JSON.stringify(savedStudiesMap));
+        localStorage.setItem(LEGACY_IDS_KEY, JSON.stringify(Object.keys(savedStudiesMap)));
+      } catch (_) {}
+    }
+
+    function findStudyById(id) {
+      if (savedStudiesMap[id]) return savedStudiesMap[id];
+      return (currentReport.studies || []).find((s) => s.id === id) || null;
+    }
+
+    function toggleSave(id) {
+      if (savedStudiesMap[id]) {
+        delete savedStudiesMap[id];
+      } else {
+        const study = findStudyById(id);
+        if (study) {
+          savedStudiesMap[id] = study;
+        }
+      }
+      persistSavedMap();
+      renderAll();
+    }
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", Boolean(isDark));
+      const btn = document.getElementById("themeBtn");
+      if (btn) {
+        btn.textContent = isDark ? "☀️ Chiaro" : "🌙 Scuro";
+      }
+    }
+
+    function toggleTheme() {
+      const nextDark = !document.body.classList.contains("dark");
+      applyTheme(nextDark);
+      try {
+        localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light");
+      } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderFilters() {
+      const bar = document.getElementById("filtersBar");
+      if (!bar) return;
+      const savedCount = Object.keys(savedStudiesMap).length;
+      bar.innerHTML = "";
+
+      const savedChip = document.createElement("button");
+      savedChip.type = "button";
+      savedChip.className = `chip saved-chip ${activeFilter === "__SAVED__" ? "active" : ""}`;
+      savedChip.textContent = `★ Salvati (${savedCount})`;
+      savedChip.onclick = () => {
+        activeFilter = "__SAVED__";
+        renderAll();
+      };
+      bar.appendChild(savedChip);
+
+      TOPICS.forEach((topic) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip ${activeFilter === topic ? "active" : ""}`;
+        btn.textContent = topic;
+        btn.onclick = () => {
+          activeFilter = topic;
+          renderAll();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderSummary() {
+      const labelEl = document.getElementById("summaryLabel");
+      const summaryEl = document.getElementById("digestSummary");
+      if (!labelEl || !summaryEl) return;
+
+      if (activeFilter === "__SAVED__") {
+        const count = Object.keys(savedStudiesMap).length;
+        labelEl.textContent = "Archivio personale su questo dispositivo";
+        summaryEl.textContent = count > 0
+          ? `Hai ${count} ${count === 1 ? "articolo salvato" : "articoli salvati"} in locale, disponibili anche per le settimane passate.`
+          : "Non hai ancora salvato alcun articolo. Tocca «☆ Salva» su una scheda per ritrovarla qui.";
+      } else {
+        labelEl.textContent = "Sintesi della settimana";
+        summaryEl.textContent = currentReport.summary || FALLBACK_DATA.summary;
+      }
+    }
+
+    function renderStudies() {
+      const listEl = document.getElementById("studiesList");
+      if (!listEl) return;
+
+      let studies = [];
+      if (activeFilter === "__SAVED__") {
+        studies = Object.values(savedStudiesMap).reverse();
+      } else if (activeFilter === "Tutti") {
+        studies = Array.isArray(currentReport.studies) ? currentReport.studies : [];
+      } else {
+        studies = (currentReport.studies || []).filter((s) => s.topic === activeFilter);
+      }
+
+      if (!studies.length) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            ${activeFilter === "__SAVED__"
+              ? "Nessun articolo salvato al momento su questo dispositivo."
+              : "Nessuno studio trovato per questo filtro in questa settimana."}
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = studies.map((s) => {
+        const isSaved = Boolean(savedStudiesMap[s.id]);
+        const safeType = escapeHtml(s.type || "Revisione");
+        const safeTopic = escapeHtml(s.topic || "Pneumologia");
+        const safeId = escapeHtml(s.id);
+
+        return `
+          <article class="card" data-id="${safeId}">
+            <div class="card-meta">
+              <span class="type-pill type-${safeType}">${safeType}</span>
+              <span class="topic-tag">${safeTopic}</span>
+            </div>
+            <h2 class="study-title">${escapeHtml(s.title)}</h2>
+            <div class="journal-line">${escapeHtml(s.journal)}</div>
+            <div class="takehome"><strong>Messaggio chiave:</strong> ${escapeHtml(s.takehome)}</div>
+
+            <div class="section-row">
+              <span class="section-label">Disegno &amp; Popolazione</span>
+              ${escapeHtml(s.design || "")}
+            </div>
+
+            <div class="section-row">
+              <span class="section-label">Risultati principali</span>
+              ${escapeHtml(s.results || "")}
+            </div>
+
+            <div class="section-row">
+              <span class="section-label">Limiti / Note critiche</span>
+              ${escapeHtml(s.limits || "")}
+            </div>
+
+            <div class="card-footer">
+              <button type="button" class="save-btn ${isSaved ? "saved" : ""}" onclick="toggleSave('${safeId}')">
+                ${isSaved ? "★ Salvato" : "☆ Salva"}
+              </button>
+              <a href="${escapeHtml(s.url || "https://pubmed.ncbi.nlm.nih.gov/")}" target="_blank" rel="noopener noreferrer" class="btn-link">Apri su PubMed →</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      try {
+        renderFilters();
+        renderSummary();
+        renderStudies();
+      } catch (err) {
+        console.error("Errore durante il rendering:", err);
+      }
+    }
+
+    async function init() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === "dark") applyTheme(true);
+      } catch (_) {}
+
+      const badgeEl = document.getElementById("weekBadge");
+      if (badgeEl) badgeEl.textContent = FALLBACK_DATA.weekLabel;
+      renderAll();
+
+      try {
+        const resp = await fetch(`./data.json?v=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data && Array.isArray(data.studies) && data.studies.length > 0) {
+          currentReport = data;
+          if (badgeEl) {
+            badgeEl.textContent = data.weekLabel || "Settimana corrente";
+          }
+          renderAll();
+        }
+      } catch (err) {
+        console.warn("Uso dati di anteprima (data.json non disponibile o in attesa):", err);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
