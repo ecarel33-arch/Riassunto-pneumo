@@ -1,45 +1,58 @@
 {
-  "weekLabel": "Settimana 30/11 – 07/12/2026 • Pneumologia",
-  "summary": "La settimana è caratterizzata da importanti aggiornamenti nelle linee guida cinesi su BPCO e polmonite comunitaria (CAP), con un focus sulla gestione multidisciplinare e sull'appropriatezza terapeutica. Emergono inoltre evidenze sulla diagnostica avanzata del nodulo polmonare, sull'impatto dei messaggi personalizzati nella riduzione dell'uso di antibiotici e sulla correlazione tra vaccinazione COVID-19 e sopravvivenza in pazienti oncologici.",
+  "weekLabel": "Settimana 07/12 – 14/12/2026 • Pneumologia",
+  "summary": "Questa settimana è caratterizzata dalla pubblicazione di importanti linee guida cinesi su BPCO, tosse e polmonite acquisita in comunità (CAP), quest'ultima con un focus su un approccio multidisciplinare e long-term care. Il panorama della ricerca clinica include revisioni sull'efficacia dell'ossigenoterapia ad alti flussi (HFNC) e sui modelli prognostici per l'embolia polmonare, oltre a studi osservazionali sulla gestione della gravidanza complicata da ipertensione polmonare.",
   "studies": [
     {
-      "id": "43113260",
+      "id": "43154822",
       "type": "Osservazionale",
-      "topic": "Oncologia Toracica",
-      "title": "HybridSERSNet: classificazione sequenziale spiegabile del cancro al polmone non a piccole cellule da profili SERS di vescicole extracellulari",
-      "journal": "Anal Chim Acta • 2027 Jan 8",
-      "takehome": "L'integrazione di spettroscopia Raman (SERS) e intelligenza artificiale su vescicole extracellulari sieriche mostra un elevato potenziale per la diagnosi di NSCLC e la differenziazione istologica tra adenocarcinoma e carcinoma squamocellulare.",
-      "design": "Studio su 50 pazienti (30 con NSCLC, 20 con diagnosi differenziale AC/SCC) basato su validazione incrociata a cinque fold.",
-      "results": "AUC di 0,9900 per la diagnosi di NSCLC e 0,9300 per la distinzione tra adenocarcinoma e carcinoma squamocellulare.",
-      "limits": "Necessità di validazione clinica indipendente e di caratterizzazione biochimica ortogonale.",
-      "deepDive": "Il razionale di questo studio risiede nella sfida clinica rappresentata dalla differenziazione istologica del NSCLC tramite prelievi ematici minimamente invasivi. I ricercatori hanno sviluppato 'HybridSERSNet', una rete neurale complessa che analizza le impronte digitali molecolari delle vescicole extracellulari isolate dal siero. La piattaforma MAuNP-SERS ha consentito di creare reti plasmoniche ad alta risoluzione con una deviazione standard spaziale del 4,8%. La classificazione si avvale di un'architettura ibrida che combina CNN, Transformer e trasformata di Fourier per superare i profili spettrali sovrapposti. L'analisi ha identificato intervalli Raman candidati, come l'inviluppo a 1400-1480 cm-1, pur sottolineando che non si tratta ancora di biomarcatori molecolari univoci. Sebbene i risultati mostrino un'accuratezza diagnostica eccellente, gli autori rimarcano che la tecnica necessita di una validazione clinica su coorti ampie e indipendenti. In futuro, questo approccio potrebbe semplificare la selezione terapeutica basata sull'istotipo tumorale senza ricorrere esclusivamente a biopsie invasive.",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43113260/"
-    },
-    {
-      "id": "43120858",
-      "type": "Metanalisi",
       "topic": "Interstiziopatie (ILD)",
-      "title": "Resa diagnostica e sicurezza della broncoscopia robotica, navigazionale e EBUS radiale rispetto alla biopsia TC-guidata dei noduli polmonari",
-      "journal": "J Bronchology Interv Pulmonol • 2027 Jan 1",
-      "takehome": "La broncoscopia robotica e la navigazionale offrono rese diagnostiche paragonabili alla biopsia TC-guidata, ma con un profilo di sicurezza significativamente superiore, in particolare riguardo all'incidenza di pneumotorace.",
-      "design": "Meta-analisi di 17 studi comparativi con 5502 pazienti che confrontano tecniche broncoscopiche avanzate con la biopsia transtoracica TC-guidata (TCTB).",
-      "results": "Resa diagnostica: 87,04% (robotica), 83,77% (TCTB), 72,74% (navigazionale), 71,66% (EBUS radiale). Incidenza pneumotorace: 3,46% (robotica) vs 26,09% (TCTB).",
-      "limits": "Eterogeneità nell'utilizzo di tecnologie avanzate come la CBCT tra i diversi bracci di studio.",
-      "deepDive": "La gestione dei noduli polmonari periferici richiede tecniche di campionamento che bilancino l'accuratezza diagnostica con il rischio di complicanze. Questa meta-analisi ha confrontato le metodiche broncoscopiche avanzate con il gold standard tradizionale, la biopsia transtoracica TC-guidata. I risultati indicano che la broncoscopia robotica e quella navigazionale raggiungono prestazioni diagnostiche simili alla tecnica TC-guidata, superando significativamente l'EBUS radiale (spesso limitato all'uso della fluoroscopia 2D). Il dato clinico più rilevante è il drastico minor tasso di pneumotorace associato alle tecniche broncoscopiche (3,46% per la robotica vs 26,09% per la TCTB), rendendole preferibili in pazienti selezionati. Tuttavia, lo studio sottolinea che l'integrazione della cone-beam CT (CBCT) con l'EBUS radiale potrebbe potenzialmente migliorare le rese di quest'ultima, richiedendo studi futuri per la validazione. In sintesi, l'approccio mininvasivo endoscopico si conferma come un pilastro emergente per la diagnostica dei noduli, riducendo le complicanze procedurali senza sacrificare la resa.",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43120858/"
+      "title": "Esiti della gravidanza in 113 pazienti con ipertensione polmonare",
+      "journal": "J Matern Fetal Neonatal Med • 2027 Dec",
+      "takehome": "L'ipertensione polmonare grave in gravidanza è associata a outcome materni e neonatali significativamente peggiori; l'anestesia generale è preferibile nei casi severi, mentre quella neurassiale è suggerita per casi lievi-moderati.",
+      "design": "Analisi retrospettiva su 113 donne in gravidanza con ipertensione polmonare, stratificate in base alla pressione sistolica dell'arteria polmonare (sPAP).",
+      "results": "Il gruppo grave (sPAP ≥ 70 mmHg) ha mostrato tassi di ammissione in terapia intensiva (89,19% vs 22,37%) e complicanze cardiopolmonari (75,68% vs 38,16%) superiori rispetto al gruppo lieve-moderato. Mortalità globale dell'1,77%.",
+      "limits": "Studio retrospettivo monocentrico.",
+      "deepDive": "Lo studio ha analizzato l'esperienza clinica e anestesiologica in 113 gestanti affette da ipertensione polmonare (PH). Le pazienti sono state suddivise in un gruppo lieve-moderato (sPAP 36-69 mmHg) e uno severo (sPAP ≥ 70 mmHg). I dati indicano che la classe funzionale NYHA III-IV e una sPAP ≥ 70 mmHg all'ammissione rappresentano fattori di rischio indipendenti per esiti materni avversi. Il gruppo severo ha presentato una durata della gestazione significativamente inferiore, tassi più elevati di asfissia neonatale e necessità di ricovero in terapia intensiva. Gli autori suggeriscono che, in base alla propria esperienza, la scelta anestesiologica debba essere personalizzata: l'anestesia neurassiale risulta preferibile per le forme lievi, mentre l'anestesia generale appare più indicata per i casi di ipertensione polmonare severa. La mortalità globale nel campione è stata dell'1,77%, concentrata nel gruppo a maggiore severità.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43154822/"
     },
     {
-      "id": "43132781",
-      "type": "Osservazionale",
-      "topic": "Oncologia Toracica",
-      "title": "Vaccinazione COVID-19 attorno all'inizio della terapia con inibitori del checkpoint immunitario (ICI) e sopravvivenza nel tumore al polmone, rene e melanoma",
-      "journal": "Nat Commun • 2026 Dec 3",
-      "takehome": "La vaccinazione con mRNA contro COVID-19 in prossimità dell'inizio della terapia ICI è associata a un miglioramento della sopravvivenza globale nei pazienti con tumore al polmone.",
-      "design": "Studio su 11.870 pazienti oncologici che hanno iniziato terapia ICI (2020-2025), confrontando vaccinati e non vaccinati entro ±100 giorni dall'avvio della terapia.",
-      "results": "Tumore al polmone: OS HR 0,82, con aumento della sopravvivenza media a 4 anni di 3,18 mesi. Nessun beneficio osservato in carcinoma renale o melanoma.",
-      "limits": "Studio basato su emulazione di trial randomizzato con dati da network reale (TriNetX).",
-      "deepDive": "Il razionale dello studio si fonda sull'ipotesi che la vaccinazione mRNA COVID-19 possa potenziare l'immunogenicità della terapia con inibitori del checkpoint immunitario (ICI) tramite un'attivazione immunitaria antitumorale sistemica. Analizzando una vasta coorte di oltre 11.000 pazienti, i ricercatori hanno valutato l'impatto della vaccinazione effettuata nei 100 giorni precedenti o successivi all'inizio dell'immunoterapia. I risultati indicano un beneficio significativo in termini di sopravvivenza globale e sopravvivenza libera da trattamento specificamente per i pazienti con tumore al polmone. Sorprendentemente, questo effetto protettivo non è stato riscontrato nei pazienti con melanoma o carcinoma renale, suggerendo una specificità legata al tumore o al microambiente immunologico. Lo studio suggerisce che la vaccinazione non solo protegge dalle complicanze infettive, ma funge da coadiuvante biologico che amplifica l'effetto dell'immunoterapia. Questi dati forniscono un'indicazione clinica importante per la gestione dei pazienti oncologici candidati a ICI, incoraggiando la tempestiva somministrazione dei richiami vaccinali nel percorso terapeutico.",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43132781/"
+      "id": "43170633",
+      "type": "Metanalisi",
+      "topic": "Infezioni & Pleura",
+      "title": "Predire il deterioramento clinico a breve termine nell'embolia polmonare acuta: revisione sistematica e meta-analisi esplorativa",
+      "journal": "Clin Ter • 2027 Jan-Feb",
+      "takehome": "Nessun modello prognostico attuale mostra una capacità predittiva costantemente elevata per il deterioramento clinico; l'aumento del rapporto neutrofili-linfociti (NLR) è associato alla mortalità a 30 giorni, ma non aggiunge valore ai modelli standard.",
+      "design": "Revisione sistematica di 72 studi osservazionali (66.825 pazienti) con meta-analisi del rapporto NLR.",
+      "results": "Nessun modello ha superato una AUC di 0,72 nelle validazioni esterne. Un NLR elevato è associato a mortalità a 30 giorni (OR 3,28), ma con evidenza di bassa qualità.",
+      "limits": "Eterogeneità nelle definizioni di deterioramento e rischio di bias elevato in molti studi inclusi.",
+      "deepDive": "Questa revisione ha esaminato i fattori prognostici e i modelli di previsione per il deterioramento clinico a breve termine in pazienti con embolia polmonare acuta (PE). Nonostante la disponibilità di numerosi score (come PE-SCORE o Calgary score), nessuno ha dimostrato una validazione esterna robusta con una capacità discriminatoria eccellente. La revisione ha inoltre esplorato il ruolo del rapporto neutrofili-linfociti (NLR), riscontrando un'associazione tra valori elevati e mortalità a 30 giorni (OR 3,28). Tuttavia, gli autori sottolineano che questa associazione prognostica non si traduce in un miglioramento della capacità predittiva rispetto agli strumenti già consolidati nella pratica clinica. Viene dunque evidenziata la necessità di standardizzare le definizioni di deterioramento clinico e di condurre validazioni prospettiche esterne per migliorare la gestione dei pazienti con PE stabile al momento della presentazione.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43170633/"
+    },
+    {
+      "id": "43144860",
+      "type": "Linee Guida",
+      "topic": "Infezioni & Pleura",
+      "title": "Gestione della polmonite acquisita in comunità (CAP) nell'adulto: Linee guida cinesi 2026",
+      "journal": "Zhonghua Jie He He Hu Xi Za Zhi • 2026 Dec 12",
+      "takehome": "Le nuove linee guida promuovono un modello di cura dell'intero decorso della malattia, integrando prevenzione, diagnostica molecolare avanzata e gestione a lungo termine della salute post-CAP.",
+      "design": "Linee guida basate su evidenze sistematiche (41 domande cliniche chiave).",
+      "results": "Raccomandato lo screening nutrizionale precoce, uso limitato di corticosteroidi solo in CAP grave, e protocolli di ventilazione protettiva (ARDS).",
+      "limits": "Non specificato nell'abstract.",
+      "deepDive": "Le nuove linee guida cinesi 2026 per la gestione della CAP nell'adulto introducono un approccio olistico focalizzato sul 'whole-disease-course model'. Il documento affronta 41 questioni cliniche, dalla prevenzione tramite vaccinazione (pneumococco, influenza, RSV) alla gestione avanzata della CAP grave (SCAP). Per la diagnosi, viene enfatizzato l'uso della PCR multiplex e del NGS in casi selezionati, in particolare nei pazienti critici o in caso di fallimento della terapia empirica. Il trattamento prevede la stratificazione del rischio di patogeni resistenti e raccomanda l'uso di corticosteroidi solo nelle forme gravi (SCAP) con shock settico o necessità di supporto ventilatorio. Viene inoltre promossa la gestione della salute a lungo termine, includendo la riabilitazione respiratoria per i pazienti con sintomi persistenti, e l'integrazione di cure palliative per i soggetti fragili o con ricorrenti episodi di CAP.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43144860/"
+    },
+    {
+      "id": "43172284",
+      "type": "Metanalisi",
+      "topic": "Terapia Intensiva & NIV",
+      "title": "Cannula nasale ad alto flusso (HFNC) vs ossigenoterapia convenzionale in insufficienza respiratoria acuta: revisione sistematica e meta-analisi aggiornata",
+      "journal": "Medicine (Baltimore) • 2026 Dec 11",
+      "takehome": "L'uso dell'HFNC non ha ridotto significativamente la mortalità o la necessità di intubazione rispetto all'ossigenoterapia convenzionale, pur essendo associato a una riduzione della durata della degenza ospedaliera.",
+      "design": "Revisione sistematica e meta-analisi di 16 trial randomizzati controllati (4.404 partecipanti).",
+      "results": "Nessuna differenza significativa su mortalità (RR 0,96) o intubazione (RR 0,83). Riduzione significativa della durata della degenza ospedaliera (media -0,72 giorni).",
+      "limits": "Eterogeneità nei protocolli di escalation del supporto respiratorio.",
+      "deepDive": "Questa meta-analisi ha confrontato l'ossigenoterapia ad alti flussi (HFNC) con l'ossigenoterapia convenzionale in adulti con insufficienza respiratoria acuta. L'analisi di 16 studi randomizzati, includendo un totale di 4.404 pazienti, non ha mostrato benefici statisticamente significativi in termini di mortalità per tutte le cause o di prevenzione dell'intubazione endotracheale. Sebbene l'HFNC sia in grado di migliorare l'ossigenazione e ridurre il lavoro respiratorio, gli autori evidenziano che la magnitudo dell'effetto sui principali outcome clinici rimane incerta. È stata riscontrata una riduzione media della degenza ospedaliera di 0,72 giorni, ma la durata della degenza in terapia intensiva è risultata incerta. Lo studio suggerisce che i risultati variano in base al setting clinico e sottolinea la necessità di ulteriori trial che utilizzino protocolli di ventilazione e di escalation standardizzati per identificare i pazienti che traggono il maggiore beneficio dall'uso della tecnologia HFNC.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43172284/"
     }
   ]
 }
